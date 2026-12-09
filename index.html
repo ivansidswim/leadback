@@ -106,7 +106,12 @@ h1{font-size:27px;margin:0 0 7px}
     <div class="stat"><small>Возвращённые</small><strong id="returnedCount">0</strong></div>
   </div>
 
-  <section class="panel">
+ <section class="panel">
+  <h2>📞 Сегодня нужно связаться</h2>
+  <div id="todayReminders">
+    <div class="empty">Загрузка напоминаний...</div>
+  </div>
+</section><section class="panel">
     <h2>Список клиентов</h2>
     <div id="leadsList"><div class="empty">Загрузка заявок...</div></div>
   </section>
@@ -237,7 +242,138 @@ document.querySelectorAll(".modal-bg").forEach(bg => {
   });
 });
 
-async function loadCompany() {
+async function loadTodayReminders() {
+  const box = $("todayReminders");
+
+  const now = new Date();
+  const endOfToday = new Date();
+  endOfToday.setHours(23, 59, 59, 999);
+
+  const { data, error } = await db
+    .from("reminders")
+    .select("*")
+    .eq("organization_id", currentOrg.id)
+    .eq("completed", false)
+    .lte("due_at", endOfToday.toISOString())
+    .order("due_at", { ascending: true });
+
+  if (error) {
+    box.textContent = "Ошибка загрузки: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.innerHTML = '<div class="empty">На сегодня звонков нет 🎉</div>';
+    return;
+  }
+
+  box.innerHTML = data.map(item => {
+    const lead = leads.find(x => x.id === item.lead_id);
+    const date = new Date(item.due_at);
+    const overdue = date < now;
+
+    return `
+      <div class="reminder">
+        <strong>${escapeHTML(item.title)}</strong><br>
+        Клиент: ${escapeHTML(lead?.name || "Неизвестен")}<br>
+        Телефон: ${escapeHTML(lead?.phone || "Не указан")}<br>
+        <span style="color:${overdue ? "#d34444" : "#64748b"}">
+          ${overdue ? "Просрочено" : "Сегодня"}:
+          ${date.toLocaleString("ru-RU")}
+        </span>
+        <br>
+        <button class="secondary" data-complete="${escapeHTML(item.id)}"
+          style="margin-top:10px">✓ Выполнено</button>
+      </div>
+    `;
+  }).join("");
+}
+
+$("todayReminders").addEventListener("click", async event => {
+  const button = event.target.closest("[data-complete]");
+  if (!button) return;
+
+  button.disabled = true;
+
+  const { error } = await db
+    .from("reminders")
+    .update({ completed: true })
+    .eq("id", button.dataset.complete)
+    .eq("organization_id", currentOrg.id);
+
+  if (error) {
+    alert("Ошибка: " + error.message);
+    button.disabled = false;
+    return;
+  }
+
+  async function loadTodayReminders() {
+  const box = $("todayReminders");
+
+  const now = new Date();
+  const endOfToday = new Date();
+  endOfToday.setHours(23, 59, 59, 999);
+
+  const { data, error } = await db
+    .from("reminders")
+    .select("*")
+    .eq("organization_id", currentOrg.id)
+    .eq("completed", false)
+    .lte("due_at", endOfToday.toISOString())
+    .order("due_at", { ascending: true });
+
+  if (error) {
+    box.textContent = "Ошибка загрузки: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.innerHTML = '<div class="empty">На сегодня звонков нет 🎉</div>';
+    return;
+  }
+
+  box.innerHTML = data.map(item => {
+    const lead = leads.find(x => x.id === item.lead_id);
+    const date = new Date(item.due_at);
+    const overdue = date < now;
+
+    return `
+      <div class="reminder">
+        <strong>${escapeHTML(item.title)}</strong><br>
+        Клиент: ${escapeHTML(lead?.name || "Неизвестен")}<br>
+        Телефон: ${escapeHTML(lead?.phone || "Не указан")}<br>
+        <span style="color:${overdue ? "#d34444" : "#64748b"}">
+          ${overdue ? "Просрочено" : "Сегодня"}:
+          ${date.toLocaleString("ru-RU")}
+        </span>
+        <br>
+        <button class="secondary" data-complete="${escapeHTML(item.id)}"
+          style="margin-top:10px">✓ Выполнено</button>
+      </div>
+    `;
+  }).join("");
+}
+
+$("todayReminders").addEventListener("click", async event => {
+  const button = event.target.closest("[data-complete]");
+  if (!button) return;
+
+  button.disabled = true;
+
+  const { error } = await db
+    .from("reminders")
+    .update({ completed: true })
+    .eq("id", button.dataset.complete)
+    .eq("organization_id", currentOrg.id);
+
+  if (error) {
+    alert("Ошибка: " + error.message);
+    button.disabled = false;
+    return;
+  }
+
+  await loadTodayReminders();
+});async function loadCompany() {
   const {data: membership, error} = await db
     .from("memberships")
     .select("organization_id, role")
