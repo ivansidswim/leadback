@@ -4,46 +4,814 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LeadBack</title>
+<meta name="theme-color" content="#111c32">
+<title>LeadBack — CRM заявок</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f5fa;color:#172033;font-family:Arial,sans-serif}
-header{background:#111c32;color:white;padding:25px}
-header h1{margin:0;font-size:28px}
-header p{color:#aab7ca}
-main{padding:22px;max-width:1000px;margin:auto}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.card{background:white;padding:20px;border-radius:14px}
-.card small{color:#718096}
-.number{font-size:30px;font-weight:bold;margin-top:12px}
-h2{font-size:21px}
-button{background:#315efb;color:white;border:0;border-radius:9px;padding:13px;font-weight:bold}
-table{width:100%;background:white;border-collapse:collapse;border-radius:12px}
-td,th{padding:16px;text-align:left;border-bottom:1px solid #eee}
-th{color:#718096}
-.empty{text-align:center;color:#718096;padding:30px}
-@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+:root {
+  --navy:#111c32;
+  --blue:#3975fa;
+  --blue-dark:#2858df;
+  --bg:#f4f6fb;
+  --text:#192943;
+  --muted:#8491a7;
+  --border:#e9edf5;
+  --white:#fff;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+
+header {
+  background:linear-gradient(120deg,#101b32,#20385f);
+  color:white;
+  padding:22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow:0 5px 25px #14233b18;
+}
+
+.logo {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo-icon {
+  width:43px;
+  height:43px;
+  border-radius:13px;
+  background:linear-gradient(135deg,#508bff,#2858df);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  font-weight:900;
+}
+
+.logo h1 {
+  margin:0;
+  font-size:23px;
+  letter-spacing:-1px;
+}
+
+.logo small {
+  display:block;
+  color:#aabbd8;
+  margin-top:4px;
+  font-size:11px;
+}
+
+main {
+  max-width:1100px;
+  margin:auto;
+  padding:25px 18px 50px;
+}
+
+.hidden {
+  display:none !important;
+}
+
+.topline {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+h2 {
+  font-size:21px;
+  margin:0 0 17px;
+  letter-spacing:-.5px;
+}
+
+h3 {
+  font-size:17px;
+  margin:0 0 15px;
+}
+
+.muted {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:20px;
+  box-shadow:0 5px 20px #24385808;
+  margin-bottom:16px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:27px;
+}
+
+.stat-card {
+  background:white;
+  padding:19px 16px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:0 4px 15px #24385808;
+}
+
+.stat-label {
+  font-size:12px;
+  font-weight:600;
+  color:var(--muted);
+}
+
+.stat-number {
+  font-size:31px;
+  font-weight:800;
+  margin-top:12px;
+  letter-spacing:-1px;
+}
+
+.stat-icon {
+  font-size:20px;
+  margin-bottom:13px;
+}
+
+button {
+  background:linear-gradient(120deg,var(--blue),var(--blue-dark));
+  color:white;
+  border:0;
+  border-radius:11px;
+  padding:13px 18px;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 4px 12px #3975fa30;
+}
+
+button:active {
+  transform:scale(.98);
+}
+
+button:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
+.secondary {
+  background:#edf2ff;
+  color:#315fe8;
+  box-shadow:none;
+}
+
+.dark-button {
+  background:#35445e;
+  box-shadow:none;
+}
+
+input,select,textarea {
+  width:100%;
+  padding:14px;
+  margin:8px 0 17px;
+  border:1px solid #e0e6f0;
+  border-radius:11px;
+  background:#fafbfe;
+  font-size:15px;
+  color:var(--text);
+  outline:none;
+}
+
+input:focus,select:focus,textarea:focus {
+  border-color:var(--blue);
+  background:white;
+  box-shadow:0 0 0 3px #4778ff18;
+}
+
+label {
+  font-size:13px;
+  font-weight:700;
+  color:#53627a;
+}
+
+textarea {
+  min-height:85px;
+  resize:vertical;
+}
+
+.form-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 13px;
+}
+
+.table-wrap {
+  overflow-x:auto;
+  border-radius:12px;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+  min-width:440px;
+}
+
+td,th {
+  text-align:left;
+  padding:14px 11px;
+  border-bottom:1px solid #edf0f5;
+  font-size:13px;
+}
+
+th {
+  color:var(--muted);
+  background:#fafbfe;
+  font-weight:700;
+}
+
+td select {
+  min-width:125px;
+  padding:9px;
+  margin:0;
+  font-size:12px;
+}
+
+.empty {
+  text-align:center;
+  color:var(--muted);
+  padding:35px;
+}
+
+#message {
+  padding:14px;
+  border-radius:12px;
+  background:#fff5df;
+  color:#8a5b08;
+  margin:15px 0;
+  font-size:14px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+#message.success {
+  background:#e9f9ef;
+  color:#167b43;
+}
+
+#login {
+  max-width:430px;
+  margin:55px auto;
+  padding:28px;
+}
+
+#login h2 {
+  margin-bottom:8px;
+}
+
+.login-subtitle {
+  color:var(--muted);
+  font-size:14px;
+  margin-bottom:25px;
+  line-height:1.5;
+}
+
+.full-button {
+  width:100%;
+}
+
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:15px;
+  flex-wrap:wrap;
+}
+
+#company {
+  font-size:23px;
+  font-weight:800;
+}
+
+.footer {
+  text-align:center;
+  color:#9aa5b7;
+  font-size:12px;
+  padding:25px 0;
+}
+
+@media(min-width:700px) {
+  .stats {
+    grid-template-columns:repeat(4,1fr);
+  }
+  main {
+    padding:35px 25px 60px;
+  }
+}
+
+@media(max-width:500px) {
+  header {
+    padding:17px 14px;
+  }
+  .logo h1 {
+    font-size:21px;
+  }
+  main {
+    padding:20px 13px 40px;
+  }
+  .card {
+    padding:17px;
+  }
+  .form-grid {
+    grid-template-columns:1fr;
+  }
+  .stat-number {
+    font-size:28px;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>LeadBack</h1>
-<p>Система возврата потерянных заявок</p>
+  <div class="logo">
+    <div class="logo-icon">L</div>
+    <div>
+      <h1>LeadBack</h1>
+      <small>CRM · Возврат потерянных заявок</small>
+    </div>
+  </div>
+  <button id="logout" class="dark-button hidden">Выйти</button>
 </header>
+
 <main>
-<h2>Главная панель</h2>
-<div class="stats">
-<div class="card"><small>Всего заявок</small><div class="number">0</div></div>
-<div class="card"><small>Новые</small><div class="number">0</div></div>
-<div class="card"><small>Потерянные</small><div class="number">0</div></div>
-<div class="card"><small>Возвращённые</small><div class="number">0</div></div>
+
+<div id="message" class="hidden"></div>
+
+<!-- Авторизация -->
+<section id="login" class="card">
+  <h2>Добро пожаловать</h2>
+  <div class="login-subtitle">
+    Войди в свой аккаунт, чтобы управлять заявками и возвращать клиентов.
+  </div>
+
+  <form id="loginForm">
+    <label>Email</label>
+    <input id="email" type="email" required
+      placeholder="Твой email">
+
+    <label>Пароль</label>
+    <input id="password" type="password" required
+      placeholder="Твой пароль">
+
+    <button class="full-button" type="submit">
+      Войти в LeadBack
+    </button>
+  </form>
+</section>
+
+<!-- Основное приложение -->
+<section id="app" class="hidden">
+
+  <div class="topline">
+    <div>
+      <div class="muted">Рабочее пространство</div>
+      <div id="company">Загрузка...</div>
+    </div>
+    <div class="muted" id="userEmail"></div>
+  </div>
+
+  <!-- Статистика -->
+  <div class="stats">
+
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-label">Всего заявок</div>
+      <div class="stat-number" id="total">0</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">✨</div>
+      <div class="stat-label">Новые</div>
+      <div class="stat-number" id="newCount">0</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-label">Потерянные</div>
+      <div class="stat-number" id="lostCount">0</div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon">↩️</div>
+      <div class="stat-label">Возвращённые</div>
+      <div class="stat-number" id="returnedCount">0</div>
+    </div>
+
+  </div>
+
+  <!-- Добавление заявки -->
+  <div class="card">
+    <h3>＋ Новая заявка</h3>
+    <p class="muted">
+      Добавь клиента, чтобы не потерять обращение.
+    </p>
+
+    <form id="leadForm">
+
+      <div class="form-grid">
+
+        <div>
+          <label>Имя клиента *</label>
+          <input id="name" required
+            placeholder="Например, Иван">
+        </div>
+
+        <div>
+          <label>Телефон</label>
+          <input id="phone"
+            placeholder="+7 999 000-00-00">
+        </div>
+
+        <div>
+          <label>Email клиента</label>
+          <input id="clientEmail" type="email"
+            placeholder="client@mail.ru">
+        </div>
+
+        <div>
+          <label>Сумма заявки, ₽</label>
+          <input id="value" type="number" min="0"
+            placeholder="15000">
+        </div>
+
+      </div>
+
+      <label>Источник заявки</label>
+      <select id="source">
+        <option value="manual">Вручную</option>
+        <option value="website">Сайт</option>
+        <option value="telegram">Telegram</option>
+        <option value="other">Другое</option>
+      </select>
+
+      <label>Описание</label>
+      <textarea id="description"
+        placeholder="Что нужно клиенту?"></textarea>
+
+      <button type="submit" id="saveLead">
+        Сохранить заявку
+      </button>
+
+    </form>
+  </div>
+
+  <!-- Список заявок -->
+  <div class="card">
+    <div class="section-heading">
+      <div>
+        <h3>Заявки клиентов</h3>
+        <div class="muted">Все обращения в одном месте</div>
+      </div>
+      <button class="secondary" id="refresh">
+        Обновить
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Клиент</th>
+            <th>Телефон</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="leads">
+          <tr>
+            <td colspan="3" class="empty">
+              Загрузка заявок...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
+
+<div class="footer">
+  LeadBack © 2026 · Управляй заявками эффективнее
 </div>
-<h2>Заявки клиентов</h2>
-<button onclick="alert('Функцию добавления подключим следующим этапом')">+ Добавить заявку</button>
-<table style="margin-top:18px">
-<tr><th>Клиент</th><th>Источник</th><th>Статус</th></tr>
-<tr><td colspan="3" class="empty">Пока заявок нет</td></tr>
-</table>
+
 </main>
+
+<script>
+const SUPABASE_URL =
+  'https://mvomdcqfcqtvcbqtstau.supabase.co';
+
+const SUPABASE_KEY =
+  'sb_publishable_0ivKSb_PEj3vPfw_Cs_BcA_rZICD0SV';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentUser = null;
+let organization = null;
+let leads = [];
+
+const $ = id => document.getElementById(id);
+
+function showMessage(text, success=false) {
+  $('message').textContent = text;
+  $('message').classList.remove('hidden','success');
+
+  if(success) {
+    $('message').classList.add('success');
+  }
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function clearMessage() {
+  $('message').classList.add('hidden');
+}
+
+function showLogin() {
+  $('login').classList.remove('hidden');
+  $('app').classList.add('hidden');
+  $('logout').classList.add('hidden');
+}
+
+function showApp() {
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('logout').classList.remove('hidden');
+  $('userEmail').textContent = currentUser.email || '';
+}
+
+async function loadCompany() {
+  const {data: memberships, error} = await db
+    .from('memberships')
+    .select('organization_id')
+    .eq('user_id', currentUser.id);
+
+  if(error) throw error;
+
+  if(!memberships || memberships.length === 0) {
+    throw new Error('Для аккаунта не найдена компания.');
+  }
+
+  const ids = memberships.map(item => item.organization_id);
+
+  const {data: companies, error: companyError} = await db
+    .from('organizations')
+    .select('id,name,currency')
+    .in('id', ids);
+
+  if(companyError) throw companyError;
+
+  if(!companies || companies.length === 0) {
+    throw new Error('Не удалось загрузить компанию.');
+  }
+
+  organization = companies[0];
+  $('company').textContent = organization.name;
+}
+
+async function loadLeads() {
+  const {data, error} = await db
+    .from('leads')
+    .select('*')
+    .eq('organization_id', organization.id)
+    .order('created_at', {ascending:false});
+
+  if(error) throw error;
+
+  leads = data || [];
+  renderLeads();
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[char]);
+}
+
+const statusNames = {
+  new:'Новая',
+  in_progress:'В работе',
+  thinking:'Думает',
+  lost:'Потеряна',
+  sold:'Продана',
+  returned:'Возвращена'
+};
+
+function renderLeads() {
+  $('total').textContent = leads.length;
+
+  $('newCount').textContent =
+    leads.filter(x => x.status === 'new').length;
+
+  $('lostCount').textContent =
+    leads.filter(x => x.status === 'lost').length;
+
+  $('returnedCount').textContent =
+    leads.filter(x => x.status === 'returned').length;
+
+  if(!leads.length) {
+    $('leads').innerHTML =
+      '<tr><td colspan="3" class="empty">Пока заявок нет. Добавь первую!</td></tr>';
+    return;
+  }
+
+  $('leads').innerHTML = leads.map(lead => `
+    <tr>
+      <td><strong>${escapeHTML(lead.name)}</strong></td>
+      <td>${escapeHTML(lead.phone || '—')}</td>
+      <td>
+        <select
+          aria-label="Статус заявки"
+          onchange="changeStatus('${lead.id}',this.value)">
+          ${Object.entries(statusNames).map(([key,label]) =>
+            `<option value="${key}"
+              ${lead.status === key ? 'selected' : ''}>
+              ${label}
+            </option>`
+          ).join('')}
+        </select>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function changeStatus(id,status) {
+  clearMessage();
+
+  const {error} = await db
+    .from('leads')
+    .update({status})
+    .eq('id',id)
+    .eq('organization_id',organization.id);
+
+  if(error) {
+    showMessage('Не удалось изменить статус: ' + error.message);
+    return;
+  }
+
+  await loadLeads();
+  showMessage('Статус заявки обновлён.',true);
+}
+
+window.changeStatus = changeStatus;
+
+// Вход
+$('loginForm').addEventListener('submit',async event => {
+  event.preventDefault();
+  clearMessage();
+
+  const button = event.submitter;
+  if(button) button.disabled = true;
+
+  try {
+    const {data,error} = await db.auth.signInWithPassword({
+      email:$('email').value.trim(),
+      password:$('password').value
+    });
+
+    if(error) throw error;
+
+    currentUser = data.user;
+
+    await loadCompany();
+    await loadLeads();
+
+    showApp();
+
+  } catch(error) {
+    showMessage('Ошибка входа: ' + error.message);
+  } finally {
+    if(button) button.disabled = false;
+  }
+});
+
+// Добавление заявки
+$('leadForm').addEventListener('submit',async event => {
+  event.preventDefault();
+  clearMessage();
+
+  $('saveLead').disabled = true;
+
+  try {
+    const amount = $('value').value;
+
+    const newLead = {
+      organization_id:organization.id,
+      name:$('name').value.trim(),
+      phone:$('phone').value.trim() || null,
+      email:$('clientEmail').value.trim() || null,
+      description:$('description').value.trim() || null,
+      source:$('source').value,
+      status:'new',
+      estimated_value:amount ? Number(amount) : null,
+      currency:organization.currency || 'RUB'
+    };
+
+    const {error} = await db
+      .from('leads')
+      .insert(newLead);
+
+    if(error) throw error;
+
+    $('leadForm').reset();
+
+    await loadLeads();
+
+    showMessage('Заявка успешно сохранена!',true);
+
+  } catch(error) {
+    showMessage('Ошибка сохранения: ' + error.message);
+  } finally {
+    $('saveLead').disabled = false;
+  }
+});
+
+// Обновление списка
+$('refresh').addEventListener('click',async () => {
+  clearMessage();
+
+  try {
+    await loadLeads();
+    showMessage('Список заявок обновлён.',true);
+  } catch(error) {
+    showMessage('Ошибка обновления: ' + error.message);
+  }
+});
+
+// Выход
+$('logout').addEventListener('click',async () => {
+  const {error} = await db.auth.signOut();
+
+  if(error) {
+    showMessage('Ошибка выхода: ' + error.message);
+    return;
+  }
+
+  currentUser = null;
+  organization = null;
+  leads = [];
+
+  showLogin();
+  clearMessage();
+});
+
+// Проверка существующей сессии
+async function start() {
+  try {
+    const {data,error} = await db.auth.getSession();
+
+    if(error) throw error;
+
+    if(!data.session) {
+      showLogin();
+      return;
+    }
+
+    currentUser = data.session.user;
+
+    await loadCompany();
+    await loadLeads();
+
+    showApp();
+
+  } catch(error) {
+    showLogin();
+    showMessage('Не удалось загрузить приложение: ' + error.message);
+  }
+}
+
+start();
+</script>
+
 </body>
 </html>
