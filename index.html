@@ -1,1 +1,49 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeadBack</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5fa;color:#172033;font-family:Arial,sans-serif}
+header{background:#111c32;color:white;padding:25px}
+header h1{margin:0;font-size:28px}
+header p{color:#aab7ca}
+main{padding:22px;max-width:1000px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:white;padding:20px;border-radius:14px}
+.card small{color:#718096}
+.number{font-size:30px;font-weight:bold;margin-top:12px}
+h2{font-size:21px}
+button{background:#315efb;color:white;border:0;border-radius:9px;padding:13px;font-weight:bold}
+table{width:100%;background:white;border-collapse:collapse;border-radius:12px}
+td,th{padding:16px;text-align:left;border-bottom:1px solid #eee}
+th{color:#718096}
+.empty{text-align:center;color:#718096;padding:30px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>LeadBack</h1>
+<p>Система возврата потерянных заявок</p>
+</header>
+<main>
+<h2>Главная панель</h2>
+<div class="stats">
+<div class="card"><small>Всего заявок</small><div class="number">0</div></div>
+<div class="card"><small>Новые</small><div class="number">0</div></div>
+<div class="card"><small>Потерянные</small><div class="number">0</div></div>
+<div class="card"><small>Возвращённые</small><div class="number">0</div></div>
+</div>
+<h2>Заявки клиентов</h2>
+<button onclick="alert('Функцию добавления подключим следующим этапом')">+ Добавить заявку</button>
+<table style="margin-top:18px">
+<tr><th>Клиент</th><th>Источник</th><th>Статус</th></tr>
+<tr><td colspan="3" class="empty">Пока заявок нет</td></tr>
+</table>
+</main>
+</body>
+</html>
