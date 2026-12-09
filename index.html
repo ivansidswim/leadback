@@ -4,717 +4,697 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b16">
-<title>LeadBack — CRM нового поколения</title>
+<meta name="theme-color" content="#080d18">
+<title>LeadBack — CRM для возврата клиентов</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
 <style>
 :root{
- --bg:#080b16;
- --surface:#11182a;
- --surface2:#151e33;
- --line:rgba(160,180,255,.12);
- --text:#f4f6ff;
- --muted:#8794b2;
- --blue:#7892ff;
- --cyan:#55e1dc;
- --purple:#ad8cff;
- --green:#51dfa8;
- --red:#ff718b;
- --orange:#ffc477;
- --radius:22px;
- --shadow:0 25px 80px rgba(0,0,0,.35);
+ --bg:#080d18;--panel:#111a2b;--panel2:#172238;--line:rgba(255,255,255,.09);
+ --text:#edf3ff;--muted:#91a0b9;--blue:#6c8cff;--cyan:#49d9e8;
+ --green:#45d6a0;--red:#ff6b7d;--orange:#ffbd69;
+ --radius:18px;--shadow:0 20px 70px rgba(0,0,0,.28)
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
- margin:0;min-height:100vh;overflow-x:hidden;
- background:
- radial-gradient(ellipse at 10% 0%,rgba(75,105,220,.19),transparent 36%),
- radial-gradient(ellipse at 90% 15%,rgba(151,91,255,.13),transparent 32%),
- var(--bg);
- color:var(--text);font-family:Manrope,Arial,sans-serif;
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ min-height:100vh;overflow-x:hidden
 }
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-
-/* Фоновая 3D-сцена */
-.ambient{
- position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;
-}
-.ambient-orb{
- position:absolute;border-radius:50%;
- filter:blur(2px);opacity:.28;
- animation:orbFloat 14s ease-in-out infinite;
-}
-.orb-one{
- width:430px;height:430px;right:-170px;top:8%;
- background:radial-gradient(circle at 35% 35%,#9d8aff,transparent 68%);
-}
-.orb-two{
- width:370px;height:370px;left:-170px;bottom:-80px;
- background:radial-gradient(circle at 40% 40%,#35d9d2,transparent 68%);
- animation-delay:-6s;
-}
-.orb-three{
- width:180px;height:180px;left:45%;top:40%;
- background:radial-gradient(circle,#557aff44,transparent 70%);
- animation-delay:-3s;
-}
-@keyframes orbFloat{
- 0%,100%{transform:translate3d(0,0,0) rotate(0)}
- 50%{transform:translate3d(24px,-35px,0) rotate(12deg)}
-}
-
-/* Кнопки */
-.btn{
- display:inline-flex;align-items:center;justify-content:center;gap:9px;
- padding:11px 16px;border:1px solid var(--line);border-radius:13px;
- background:rgba(255,255,255,.055);color:var(--text);
- font-size:12px;font-weight:800;transition:.25s;
-}
-.btn:hover{transform:translateY(-2px);border-color:#8ba3ff66;background:#718cff19}
-.btn.primary{
- border:0;background:linear-gradient(115deg,#647fff,#9675ef);
- box-shadow:0 9px 28px #718cff3c;color:white;
-}
-.btn.primary:hover{box-shadow:0 13px 36px #718cff66}
-.btn.danger{color:#ff9daf;border-color:#ff718b45;background:#ff718b12}
-.btn.success{color:#7de9bb;border-color:#51dfa844;background:#51dfa812}
-.btn.small{padding:8px 11px;font-size:11px}
-.btn.full{width:100%}
-
-/* Поля */
-input,select,textarea{
- width:100%;padding:13px 14px;border:1px solid var(--line);
- border-radius:12px;background:#080e1d;color:var(--text);
- outline:none;transition:.2s;
-}
-input:focus,select:focus,textarea:focus{
- border-color:var(--blue);box-shadow:0 0 0 3px #7892ff20;
-}
-select option{background:#11182a}
-textarea{min-height:90px;resize:vertical}
-.field{display:grid;gap:8px;margin:15px 0}
-.field label{font-size:11px;color:#aab7d4;font-weight:800}
 .muted{color:var(--muted)}
-.error{color:#ff8fa5;font-size:12px;min-height:18px;margin-top:10px}
-.notice{color:var(--muted);font-size:11px;line-height:1.6;margin-top:12px}
+.small{font-size:12px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:30px;letter-spacing:-1px}
+h2{font-size:19px;letter-spacing:-.4px}
+h3{font-size:15px}
+button:disabled{opacity:.55;cursor:not-allowed}
+::selection{background:#6688ff55}
 
-/* Экран входа */
-#loginScreen{
- min-height:100vh;display:grid;place-items:center;padding:22px;
+/* ФОНОВЫЕ 3D-ОБЪЕКТЫ */
+.ambient{
+ position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0
 }
-.login-wrap{width:min(440px,100%);perspective:1200px}
+.orb{
+ position:absolute;border-radius:50%;filter:blur(1px);
+ transform-style:preserve-3d;animation:float 13s ease-in-out infinite;
+ opacity:.24
+}
+.orb.one{
+ width:390px;height:390px;right:-100px;top:-130px;
+ background:radial-gradient(circle at 30% 28%,#a5c7ff,#526fff 35%,#2635a8 65%,transparent 72%);
+ box-shadow:inset -25px -30px 60px #080d18aa,0 0 100px #456dff44
+}
+.orb.two{
+ width:260px;height:260px;left:-100px;bottom:5%;
+ background:radial-gradient(circle at 35% 30%,#8df5ed,#25a9c5 40%,#164e83 70%,transparent 74%);
+ animation-delay:-5s
+}
+.orb.three{
+ width:130px;height:130px;right:18%;bottom:12%;
+ background:radial-gradient(circle at 30% 25%,#ffe4b2,#ff9b69 42%,#9e477d 72%,transparent 75%);
+ animation-delay:-8s
+}
+@keyframes float{
+ 0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+ 50%{transform:translate3d(0,-28px,20px) rotate(12deg)}
+}
+
+/* ЭКРАН ВХОДА */
+.login-screen{
+ position:relative;z-index:1;min-height:100vh;display:flex;
+ align-items:center;justify-content:center;padding:24px
+}
 .login-card{
- padding:38px;border:1px solid var(--line);border-radius:30px;
- background:linear-gradient(145deg,rgba(24,35,65,.95),rgba(10,16,31,.94));
- box-shadow:var(--shadow);backdrop-filter:blur(25px);
- animation:loginIn .7s ease both;
+ width:100%;max-width:440px;padding:38px;
+ border:1px solid var(--line);border-radius:28px;
+ background:linear-gradient(145deg,rgba(23,34,56,.92),rgba(12,19,33,.88));
+ box-shadow:var(--shadow);backdrop-filter:blur(22px);
+ animation:appear .6s ease both
 }
-@keyframes loginIn{
- from{opacity:0;transform:translateY(25px) rotateX(8deg)}
- to{opacity:1;transform:translateY(0) rotateX(0)}
-}
-.brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800;letter-spacing:-1px}
-.logo{
- width:46px;height:46px;display:grid;place-items:center;border-radius:15px;
- background:linear-gradient(135deg,#6686ff,#4edbd4);
- color:white;font-size:24px;
- box-shadow:0 10px 30px #6686ff55;
-}
-.login-card h1{font-size:30px;letter-spacing:-1.5px;margin:32px 0 8px}
-.login-card p{font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 25px}
-
-/* Основная оболочка */
-#app{display:none;min-height:100vh}
-.layout{display:grid;grid-template-columns:258px minmax(0,1fr);min-height:100vh}
-
-/* Боковое меню */
-.sidebar{
- position:sticky;top:0;height:100vh;padding:23px 15px;
- display:flex;flex-direction:column;z-index:10;
- background:rgba(8,12,25,.82);backdrop-filter:blur(25px);
- border-right:1px solid var(--line);
-}
-.sidebar .brand{padding:0 10px 30px}
-.nav-caption{
- padding:15px 12px 9px;font-size:9px;font-weight:800;
- color:#62718f;text-transform:uppercase;letter-spacing:1.7px;
-}
-.nav{display:grid;gap:5px}
-.nav button{
- width:100%;display:flex;align-items:center;gap:12px;
- padding:12px;border:1px solid transparent;border-radius:13px;
- background:transparent;color:#9aa8c7;text-align:left;
- font-size:12px;font-weight:800;transition:.22s;
-}
-.nav button:hover{background:#ffffff09;color:white;transform:translateX(3px)}
-.nav button.active{
- color:white;background:linear-gradient(100deg,#718cff2b,#a17aff18);
- border-color:#879eff2c;box-shadow:inset 3px 0 #829aff;
-}
-.nav-icon{
- width:25px;height:25px;display:grid;place-items:center;
- border-radius:8px;background:#ffffff0b;font-size:15px;
-}
-.sidebar-bottom{margin-top:auto;padding:15px 5px 0}
-.profile{
- display:flex;align-items:center;gap:10px;padding:12px;
- border:1px solid var(--line);border-radius:15px;background:#ffffff06;
-}
-.avatar{
- width:36px;height:36px;flex-shrink:0;border-radius:12px;
- display:grid;place-items:center;font-weight:800;
- background:linear-gradient(135deg,#6888ff,#48d8d0);
-}
-.profile-info{min-width:0}
-.profile-info b{font-size:11px;display:block}
-.profile-info small{
- display:block;color:var(--muted);font-size:10px;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-
-/* Основная область */
-.main{min-width:0;padding:27px clamp(16px,3vw,42px) 55px}
-.topbar{
- display:flex;align-items:center;justify-content:space-between;
- gap:14px;margin-bottom:28px;
-}
-.topbar h1{font-size:24px;letter-spacing:-1px;margin:0}
-.topbar-sub{font-size:10px;color:var(--muted);margin-top:5px}
-.online-dot{
- width:7px;height:7px;border-radius:50%;display:inline-block;
- background:var(--green);box-shadow:0 0 12px var(--green);margin-right:6px;
-}
-.top-actions{display:flex;align-items:center;gap:10px}
-.mobile-menu{display:none}
-
-/* Переходы между разделами */
-.page{display:none;animation:pageIn .4s ease both}
-.page.active{display:block}
-@keyframes pageIn{
- from{opacity:0;transform:translateY(12px)}
+@keyframes appear{
+ from{opacity:0;transform:translateY(18px)}
  to{opacity:1;transform:translateY(0)}
 }
-.section-title{font-size:21px;letter-spacing:-.8px;margin:0 0 6px}
-.section-desc{font-size:12px;color:var(--muted);margin:0 0 22px}
+.brand{
+ display:flex;align-items:center;gap:12px;font-weight:800;
+ font-size:22px;letter-spacing:-.6px
+}
+.brand-icon{
+ width:44px;height:44px;border-radius:15px;display:grid;place-items:center;
+ color:white;font-size:23px;
+ background:linear-gradient(135deg,#668aff,#35c8df);
+ box-shadow:0 8px 30px #557aff55
+}
+.login-card h1{margin:34px 0 8px;font-size:30px}
+.login-card .muted{line-height:1.6}
+.field{margin:17px 0}
+.field label{
+ display:block;color:#b8c5da;font-size:13px;font-weight:600;margin-bottom:8px
+}
+.field input,.field select,.field textarea,
+.search-input{
+ width:100%;border:1px solid var(--line);border-radius:12px;
+ background:#0b1424;color:var(--text);padding:13px 14px;
+ outline:none;transition:.2s
+}
+.field input:focus,.field select:focus,.field textarea:focus,
+.search-input:focus{border-color:#7895ff;box-shadow:0 0 0 3px #7895ff20}
+.field textarea{min-height:90px;resize:vertical}
+.field select option{background:#111a2b}
+.btn{
+ border:1px solid var(--line);background:#1b2941;color:var(--text);
+ padding:11px 16px;border-radius:12px;font-weight:650;
+ transition:transform .2s,border-color .2s,background .2s
+}
+.btn:hover{transform:translateY(-2px);border-color:#829cff}
+.btn.primary{
+ border:0;background:linear-gradient(115deg,#647fff,#477de7);
+ color:white;box-shadow:0 8px 24px #527aff38
+}
+.btn.success{background:#174b43;color:#8ef0c8;border-color:#287e68}
+.btn.danger{background:#482633;color:#ff9cab;border-color:#713344}
+.btn.block{width:100%;padding:14px}
+.btn.small{padding:7px 10px;font-size:12px}
+.error{color:#ff8797;font-size:13px;margin-top:12px;line-height:1.5;min-height:18px}
 
-/* Главный 3D-баннер */
-.hero{
- position:relative;overflow:hidden;isolation:isolate;
- padding:31px;border:1px solid #a1b3ff30;border-radius:26px;
- background:linear-gradient(115deg,#263d78e8,#48356fe0 60%,#16475ae8);
- box-shadow:0 24px 70px #0004;margin-bottom:20px;
+/* ОСНОВНОЙ ИНТЕРФЕЙС */
+#app{position:relative;z-index:1;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:250px;flex-shrink:0;padding:24px 16px;
+ border-right:1px solid var(--line);
+ background:rgba(10,17,30,.82);backdrop-filter:blur(20px);
+ display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:10
 }
-.hero:before{
- content:"";position:absolute;z-index:-1;
- width:290px;height:290px;right:5%;top:-150px;border-radius:50%;
- background:radial-gradient(circle at 32% 30%,#ffffffdd 0,#c6d1ff44 13%,#8d9fff20 40%,transparent 70%);
- box-shadow:inset -18px -18px 35px #111c5577,0 0 55px #a5baff22;
- animation:heroPlanet 9s ease-in-out infinite;
+.sidebar .brand{padding:0 10px 28px}
+.nav-label{
+ color:#65748e;font-size:10px;font-weight:800;letter-spacing:1.5px;
+ padding:17px 12px 9px;text-transform:uppercase
 }
-.hero:after{
- content:"";position:absolute;z-index:-1;
- width:190px;height:190px;right:10%;bottom:-145px;border-radius:50%;
- border:1px solid #c9d5ff66;
- box-shadow:0 0 35px #a5baff66,inset 0 0 35px #a5baff44;
- animation:heroPlanet 12s ease-in-out infinite reverse;
+.nav{
+ display:flex;align-items:center;gap:12px;padding:11px 12px;
+ margin:3px 0;border-radius:12px;color:#aab8cf;
+ text-decoration:none;font-size:13px;font-weight:600;
+ border:1px solid transparent;transition:.2s;cursor:pointer
 }
-@keyframes heroPlanet{
- 0%,100%{transform:translateY(0) rotate(0)}
- 50%{transform:translateY(-20px) rotate(13deg)}
+.nav:hover{background:#ffffff09;color:white}
+.nav.active{
+ background:linear-gradient(100deg,#557aff28,#35c8df12);
+ color:white;border-color:#7392ff35
 }
-.hero h2{font-size:clamp(24px,3vw,36px);letter-spacing:-1.6px;margin:0 0 9px;max-width:620px}
-.hero p{font-size:13px;line-height:1.7;color:#d0daf5;max-width:550px;margin:0 0 20px}
-.hero .btn{position:relative;z-index:2}
-
-/* Карточки статистики */
-.stats{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
- gap:14px;margin:18px 0 22px;
+.nav-icon{
+ width:23px;height:23px;display:grid;place-items:center;
+ font-size:17px;flex-shrink:0
 }
-.stat{
- position:relative;overflow:hidden;padding:19px;
- border:1px solid var(--line);border-radius:19px;
- background:linear-gradient(145deg,rgba(24,36,64,.88),rgba(12,20,38,.85));
- box-shadow:0 14px 40px #0002;transition:.25s;
- transform-style:preserve-3d;
+.sidebar-bottom{margin-top:auto}
+.profile{
+ border-top:1px solid var(--line);padding:17px 8px 0;
+ display:flex;align-items:center;gap:10px
 }
-.stat:hover{
- transform:translateY(-5px) rotateX(2deg) rotateY(-2deg);
- border-color:#a1b5ff44;box-shadow:0 22px 48px #0004;
+.avatar{
+ width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+ background:linear-gradient(135deg,#5b7dff,#31c8d6);font-weight:800
 }
-.stat:after{
- content:"";position:absolute;width:130px;height:130px;
- right:-55px;top:-55px;border-radius:50%;
- background:radial-gradient(circle,#8098ff38,transparent 70%);
+.profile-info{min-width:0;flex:1}
+.profile-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.profile-info span{font-size:11px;color:var(--muted)}
+.main{
+ margin-left:250px;width:calc(100% - 250px);padding:28px 34px 50px;
+ min-width:0
 }
+.topbar{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:16px;margin-bottom:28px
+}
+.topbar h1{font-size:26px;margin:0}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.company-tag{
+ color:#b6c8e6;background:#17243a;border:1px solid var(--line);
+ padding:9px 13px;border-radius:11px;font-size:12px
+}
+.page{display:none;animation:appear .35s ease both}
+.page.active{display:block}
+.page-heading{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:15px;margin-bottom:22px
+}
+.page-heading p{color:var(--muted);font-size:13px;margin:6px 0 0}
+.grid{display:grid;gap:16px}
+.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}
+.stat-card,.panel,.feature-card{
+ background:linear-gradient(145deg,rgba(22,34,55,.94),rgba(15,24,41,.92));
+ border:1px solid var(--line);border-radius:var(--radius);
+ box-shadow:0 12px 38px #00000012
+}
+.stat-card{padding:20px;position:relative;overflow:hidden;transition:.25s}
+.stat-card:hover,.feature-card:hover{transform:translateY(-4px);border-color:#7793ff55}
+.stat-top{display:flex;align-items:center;justify-content:space-between}
 .stat-icon{
- width:38px;height:38px;display:grid;place-items:center;
- border-radius:12px;background:#8299ff18;
- color:#aabaff;font-size:19px;margin-bottom:14px;
+ width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+ background:#6b8cff20;font-size:18px
 }
+.stat-label{font-size:12px;color:var(--muted);margin:15px 0 8px}
 .stat-value{font-size:27px;font-weight:800;letter-spacing:-1px}
-.stat-label{font-size:10px;color:var(--muted);margin-top:5px}
-
-/* Панели */
-.grid{
- display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.85fr);
- gap:17px;
-}
-.panel{
- min-width:0;padding:20px;border:1px solid var(--line);
- border-radius:20px;background:linear-gradient(145deg,rgba(21,32,56,.86),rgba(12,20,38,.84));
- box-shadow:0 14px 40px #0002;backdrop-filter:blur(16px);
- transition:border-color .2s,box-shadow .2s;
-}
-.panel:hover{border-color:#9bb0ff30;box-shadow:0 20px 50px #0003}
+.stat-note{font-size:11px;color:#8d9db7;margin-top:8px}
+.panel{padding:22px;margin-bottom:18px;min-width:0}
 .panel-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;margin-bottom:18px
+}
+.panel-head h2{margin:0}
+.two-columns{grid-template-columns:1.25fr .75fr}
+.list{display:flex;flex-direction:column;gap:9px}
+.lead,.reminder-item,.activity-item,.automation-item{
  display:flex;align-items:center;justify-content:space-between;
- gap:12px;margin-bottom:15px;
+ gap:12px;padding:14px;border:1px solid var(--line);
+ background:#ffffff04;border-radius:13px;transition:.2s
 }
-.panel h2{font-size:14px;letter-spacing:-.3px;margin:0}
-.list{display:grid;gap:9px}
-.lead-row,.event,.reminder{
- padding:13px;border:1px solid var(--line);border-radius:14px;
- background:#ffffff05;transition:.2s;
-}
-.lead-row{
- display:flex;align-items:center;justify-content:space-between;
- gap:12px;cursor:pointer;
-}
-.lead-row:hover,.event:hover,.reminder:hover{
- background:#ffffff0a;border-color:#849dff45;transform:translateY(-2px);
-}
-.lead-name{font-size:12px;font-weight:800}
-.sub{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.6}
+.lead{cursor:pointer}
+.lead:hover{background:#ffffff09;border-color:#829cff55}
+.lead-main{min-width:0}
+.lead-name{font-weight:700;font-size:14px;margin-bottom:5px}
+.lead-info{font-size:11px;color:var(--muted);line-height:1.6}
+.lead-side{text-align:right;flex-shrink:0}
+.lead-value{font-size:12px;font-weight:700;margin-top:7px}
 .pill{
- display:inline-flex;align-items:center;white-space:nowrap;
- padding:6px 9px;border-radius:999px;font-size:9px;font-weight:800;
- background:#ffffff10;color:#c7d2ef;
+ display:inline-flex;align-items:center;padding:5px 9px;
+ border-radius:20px;font-size:10px;font-weight:750;
+ background:#26344c;color:#c4d2e8
 }
-.pill.new{background:#718cff22;color:#afc0ff}
-.pill.in_progress{background:#45c8d022;color:#7de5df}
-.pill.thinking{background:#b18cff22;color:#d0b5ff}
-.pill.lost{background:#ff718b20;color:#ff9caf}
-.pill.returned{background:#42d7a320;color:#7aebbb}
-.pill.sold{background:#ffc36a20;color:#ffd18e}
-.empty{padding:24px 10px;text-align:center;color:#71809f;font-size:11px}
-
-/* Поиск и графики */
-.searchbar{display:flex;gap:10px;margin-bottom:14px}
-.searchbar input{flex:1}
-.tools-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.chart-bars{display:grid;gap:14px}
-.bar-line{
- display:grid;grid-template-columns:minmax(90px,1fr) 2fr 25px;
- gap:10px;align-items:center;font-size:10px;color:#b9c5df;
+.status-new{background:#263a65;color:#a9c2ff}
+.status-in_progress{background:#17485a;color:#83d9f1}
+.status-thinking{background:#514127;color:#ffd18b}
+.status-lost{background:#512c3a;color:#ff9eae}
+.status-returned{background:#174b43;color:#8ef0c8}
+.status-sold{background:#31456b;color:#b8ceff}
+.empty-state{
+ text-align:center;padding:28px 15px;color:var(--muted);
+ font-size:13px;border:1px dashed var(--line);border-radius:13px
 }
-.bar{height:8px;border-radius:20px;background:#ffffff0c;overflow:hidden}
-.bar span{
- display:block;height:100%;border-radius:20px;
- background:linear-gradient(90deg,var(--blue),var(--cyan));
+.chart-row{
+ display:grid;grid-template-columns:95px 1fr 30px;
+ gap:10px;align-items:center;margin:14px 0;font-size:12px
 }
-.kpi{font-size:25px;font-weight:800}
-.tag{
- display:inline-flex;padding:6px 9px;border-radius:8px;
- background:#ffffff0b;color:#b8c5e3;font-size:9px;font-weight:800;
+.chart-track{height:9px;background:#ffffff0c;border-radius:20px;overflow:hidden}
+.chart-fill{
+ height:100%;border-radius:20px;
+ background:linear-gradient(90deg,#617dff,#45d2df);
+ transition:width .5s ease
 }
-
-/* Мобильная адаптация */
+.feature-card{padding:22px;transition:.25s}
+.feature-icon{
+ width:45px;height:45px;display:grid;place-items:center;
+ border-radius:14px;background:#698aff22;font-size:22px;margin-bottom:15px
+}
+.feature-card p{color:var(--muted);font-size:12px;line-height:1.7;margin-bottom:0}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.toolbar .search-input{max-width:320px}
+.toast{
+ position:fixed;right:20px;bottom:20px;z-index:10000;
+ background:#1b2b43;border:1px solid var(--line);color:white;
+ padding:14px 18px;border-radius:13px;box-shadow:var(--shadow);
+ animation:appear .25s ease
+}
+.toast.error{border-color:#ff6b7d;color:#ffb1bb}
+.mobile-menu{display:none}
 @media(max-width:1050px){
- .layout{grid-template-columns:220px minmax(0,1fr)}
- .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sidebar{width:220px}.main{margin-left:220px;width:calc(100% - 220px);padding:24px}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .two-columns{grid-template-columns:1fr}
 }
-@media(max-width:760px){
- .layout{display:block}
+@media(max-width:700px){
  .sidebar{
-  position:fixed;left:0;top:0;bottom:0;width:275px;height:100dvh;
-  transform:translateX(-110%);transition:.28s;
-  box-shadow:20px 0 60px #0009;
+  transform:translateX(-100%);transition:transform .25s;width:270px;
+  box-shadow:var(--shadow)
  }
  .sidebar.open{transform:translateX(0)}
- .main{padding:18px 13px 40px}
+ .main{margin-left:0;width:100%;padding:18px 14px 35px}
+ .topbar{margin-bottom:22px}
+ .topbar h1{font-size:21px}
  .mobile-menu{display:inline-flex}
- .topbar h1{font-size:19px}
- .top-actions .tag{display:none}
- .hero{padding:23px 19px}
- .stats{gap:9px}
- .stat{padding:14px}
+ .company-tag{display:none}
+ .stats-grid{gap:10px}
+ .stat-card{padding:15px}
  .stat-value{font-size:23px}
- .grid{grid-template-columns:1fr}
- .login-card{padding:27px}
- .lead-row{align-items:flex-start}
+ .panel{padding:16px}
+ .page-heading{align-items:flex-start;flex-direction:column}
+ .login-card{padding:27px 22px}
 }
 </style>
 </head>
-
 <body>
+
 <div class="ambient">
- <div class="ambient-orb orb-one"></div>
- <div class="ambient-orb orb-two"></div>
- <div class="ambient-orb orb-three"></div>
+ <div class="orb one"></div>
+ <div class="orb two"></div>
+ <div class="orb three"></div>
 </div>
 
-<!-- ЭКРАН ВХОДА -->
-<section id="loginScreen">
- <div class="login-wrap">
-  <div class="login-card">
-   <div class="brand">
-    <div class="logo">↗</div>
-    <span>LeadBack</span>
-   </div>
-   <h1>Возвращайте клиентов.</h1>
-   <p>Управляйте заявками, контролируйте повторные контакты и превращайте потерянные обращения в продажи.</p>
-   <form id="loginForm">
-    <div class="field">
-     <label>Электронная почта</label>
-     <input id="email" type="email" required autocomplete="username" placeholder="you@company.com">
-    </div>
-    <div class="field">
-     <label>Пароль</label>
-     <input id="password" type="password" required autocomplete="current-password" placeholder="Ваш пароль">
-    </div>
-    <button class="btn primary full" id="loginBtn">Войти в LeadBack →</button>
-    <div id="loginError" class="error"></div>
-   </form>
-   <div class="notice">Защищённая авторизация через Supabase</div>
+<!-- ЭКРАН АВТОРИЗАЦИИ -->
+<section id="loginScreen" class="login-screen">
+ <div class="login-card">
+  <div class="brand">
+   <div class="brand-icon">↗</div>
+   <span>LeadBack</span>
   </div>
+  <h1>С возвращением</h1>
+  <p class="muted">Войдите в рабочее пространство и возвращайте потерянных клиентов.</p>
+
+  <form id="loginForm">
+   <div class="field">
+    <label for="email">Электронная почта</label>
+    <input id="email" type="email" autocomplete="username"
+     placeholder="you@company.com" required>
+   </div>
+   <div class="field">
+    <label for="password">Пароль</label>
+    <input id="password" type="password" autocomplete="current-password"
+     placeholder="Введите пароль" required>
+   </div>
+   <button class="btn primary block" type="submit" id="loginButton">
+    Войти в LeadBack
+   </button>
+   <div id="loginError" class="error"></div>
+  </form>
+  <p class="muted small" style="margin:22px 0 0;text-align:center">
+   CRM-система для управления заявками и возврата клиентов
+  </p>
  </div>
 </section>
 
 <!-- ПРИЛОЖЕНИЕ -->
-<div id="app">
+<div id="app" class="hidden">
  <div class="layout">
-
-  <!-- БОКОВАЯ НАВИГАЦИЯ -->
   <aside class="sidebar" id="sidebar">
    <div class="brand">
-    <div class="logo">↗</div>
+    <div class="brand-icon">↗</div>
     <span>LeadBack</span>
    </div>
 
-   <div class="nav-caption">Рабочее пространство</div>
-   <nav class="nav" id="navigation">
-    <button class="active" data-page="dashboard">
-     <span class="nav-icon">⌂</span>Главная
-    </button>
-    <button data-page="clients">
-     <span class="nav-icon">♙</span>Все клиенты
-    </button>
-    <button data-page="lost">
-     <span class="nav-icon">↘</span>Потерянные клиенты
-    </button>
-    <button data-page="analytics">
-     <span class="nav-icon">▥</span>Аналитика
-    </button>
+   <div class="nav-label">Рабочее пространство</div>
+   <a class="nav active" data-page="dashboard"><span class="nav-icon">⌂</span>Главная</a>
+   <a class="nav" data-page="clients"><span class="nav-icon">♙</span>Все клиенты</a>
+   <a class="nav" data-page="lost"><span class="nav-icon">↩</span>Потерянные заявки</a>
+   <a class="nav" data-page="reminders"><span class="nav-icon">◷</span>Напоминания</a>
 
-    <div class="nav-caption">Инструменты</div>
-    <button data-page="automations">
-     <span class="nav-icon">✧</span>Автоматизации
-    </button>
-    <button data-page="ai">
-     <span class="nav-icon">✳</span>ИИ-помощник
-    </button>
-    <button data-page="integrations">
-     <span class="nav-icon">⌘</span>Интеграции
-    </button>
+   <div class="nav-label">Инструменты</div>
+   <a class="nav" data-page="analytics"><span class="nav-icon">▥</span>Аналитика</a>
+   <a class="nav" data-page="automations"><span class="nav-icon">✧</span>Автоматизации</a>
+   <a class="nav" data-page="ai"><span class="nav-icon">✳</span>ИИ-ассистент</a>
 
-    <div class="nav-caption">Компания</div>
-    <button data-page="team">
-     <span class="nav-icon">♧</span>Команда
-    </button>
-    <button data-page="billing">
-     <span class="nav-icon">◇</span>Тариф и оплата
-    </button>
-    <button data-page="settings">
-     <span class="nav-icon">⚙</span>Настройки
-    </button>
-   </nav>
+   <div class="nav-label">Компания</div>
+   <a class="nav" data-page="integrations"><span class="nav-icon">⌘</span>Интеграции</a>
+   <a class="nav" data-page="team"><span class="nav-icon">♧</span>Команда</a>
+   <a class="nav" data-page="settings"><span class="nav-icon">⚙</span>Настройки</a>
 
    <div class="sidebar-bottom">
     <div class="profile">
-     <div class="avatar">L</div>
+     <div class="avatar">LB</div>
      <div class="profile-info">
-      <b id="companyName">LeadBack</b>
-      <small id="userEmail">Аккаунт</small>
+      <strong id="userEmail">Пользователь</strong>
+      <span id="companyName">Моя компания</span>
      </div>
+     <button class="btn small" id="logoutBtn" title="Выйти">↪</button>
     </div>
-    <button class="btn full" id="logoutBtn" style="margin-top:10px">
-     ↪ Выйти из аккаунта
-    </button>
    </div>
   </aside>
 
-  <!-- ОСНОВНАЯ ЧАСТЬ -->
   <main class="main">
    <header class="topbar">
     <div style="display:flex;align-items:center;gap:12px">
-     <button class="btn mobile-menu" id="menuBtn">☰</button>
+     <button class="btn mobile-menu" id="mobileMenuBtn">☰</button>
      <div>
       <h1 id="pageTitle">Главная</h1>
-      <div class="topbar-sub">
-       <span class="online-dot"></span>Рабочее пространство активно
-      </div>
+      <div class="muted small" id="todayLabel"></div>
      </div>
     </div>
-    <div class="top-actions">
-     <span class="tag">● ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ</span>
-     <button class="btn primary" id="topAdd">＋ Новая заявка</button>
+    <div class="topbar-right">
+     <div class="company-tag" id="companyTag">Рабочее пространство</div>
+     <button class="btn primary" id="topAddLead">＋ Новая заявка</button>
     </div>
    </header>
 
-   <!-- ГЛАВНАЯ -->
-   <section class="page active" id="page-dashboard">
-    <div class="hero">
-     <h2>Каждая заявка — это возможность.</h2>
-     <p>Не позволяйте потенциальным клиентам исчезать. Контролируйте обращения, возвращайте диалоги и увеличивайте продажи.</p>
-     <button class="btn primary" id="heroAdd">＋ Добавить заявку</button>
-    </div>
+<!-- ==================== ГЛАВНАЯ ==================== -->
+<section class="page active" id="page-dashboard">
+ <div class="page-heading">
+  <div>
+   <h2>Обзор бизнеса</h2>
+   <p>Всё самое важное о ваших заявках в одном месте.</p>
+  </div>
+  <button class="btn primary" onclick="openNewLead()">＋ Добавить клиента</button>
+ </div>
 
-    <div class="stats">
-     <div class="stat">
-      <div class="stat-icon">◈</div>
-      <div class="stat-value" id="statTotal">0</div>
-      <div class="stat-label">Всего заявок</div>
-     </div>
-     <div class="stat">
-      <div class="stat-icon">✦</div>
-      <div class="stat-value" id="statNew">0</div>
-      <div class="stat-label">Новые заявки</div>
-     </div>
-     <div class="stat">
-      <div class="stat-icon">↘</div>
-      <div class="stat-value" id="statLost">0</div>
-      <div class="stat-label">Потерянные клиенты</div>
-     </div>
-     <div class="stat">
-      <div class="stat-icon">↗</div>
-      <div class="stat-value" id="statReturned">0</div>
-      <div class="stat-label">Возвращённые клиенты</div>
-     </div>
-    </div>
+ <div class="grid stats-grid">
+  <div class="stat-card">
+   <div class="stat-top"><span class="stat-icon">♙</span><span class="pill">Всего</span></div>
+   <div class="stat-label">Все заявки</div>
+   <div class="stat-value" id="totalCount">0</div>
+   <div class="stat-note">Клиенты в вашей CRM</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-top"><span class="stat-icon">✦</span><span class="pill status-new">Новые</span></div>
+   <div class="stat-label">Новые заявки</div>
+   <div class="stat-value" id="newCount">0</div>
+   <div class="stat-note">Требуют первого контакта</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-top"><span class="stat-icon">↩</span><span class="pill status-lost">Потери</span></div>
+   <div class="stat-label">Потерянные клиенты</div>
+   <div class="stat-value" id="lostCount">0</div>
+   <div class="stat-note">Клиенты, которых можно вернуть</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-top"><span class="stat-icon">↗</span><span class="pill status-returned">Возврат</span></div>
+   <div class="stat-label">Возвращённые клиенты</div>
+   <div class="stat-value" id="returnedCount">0</div>
+   <div class="stat-note">Повторно заинтересовались</div>
+  </div>
+ </div>
 
-    <div class="grid">
-     <div class="panel">
-      <div class="panel-head">
-       <h2>Последние заявки</h2>
-       <button class="btn small" data-goto="clients">Все клиенты →</button>
-      </div>
-      <div class="list" id="recentLeads">
-       <div class="empty">Загрузка заявок...</div>
-      </div>
-     </div>
-     <div class="panel">
-      <div class="panel-head">
-       <h2>Напоминания на сегодня</h2>
-       <span class="tag">ЗАДАЧИ</span>
-      </div>
-      <div class="list" id="dashboardReminders">
-       <div class="empty">Загрузка напоминаний...</div>
-      </div>
-     </div>
-    </div>
-   </section>
+ <div class="grid two-columns">
+  <div class="panel">
+   <div class="panel-head">
+    <div><h2>Последние заявки</h2><p class="muted small">Недавно добавленные клиенты</p></div>
+    <button class="btn small" onclick="showPage('clients')">Все клиенты →</button>
+   </div>
+   <div class="list" id="dashboardLeads">
+    <div class="empty-state">Загрузка заявок...</div>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="panel-head">
+    <div><h2>Задачи на сегодня</h2><p class="muted small">Не забудьте связаться с клиентами</p></div>
+    <span class="stat-icon">◷</span>
+   </div>
+   <div class="list" id="todayReminders">
+    <div class="empty-state">Загрузка напоминаний...</div>
+   </div>
+   <button class="btn block" style="margin-top:14px" onclick="showPage('reminders')">Все напоминания</button>
+  </div>
+ </div>
 
-   <!-- ВСЕ КЛИЕНТЫ -->
-   <section class="page" id="page-clients">
-    <h2 class="section-title">Все клиенты</h2>
-    <p class="section-desc">Единая база заявок из всех источников.</p>
-    <div class="panel">
-     <div class="searchbar">
-      <input id="clientSearch" placeholder="Поиск по имени, телефону или email...">
-      <button class="btn primary" id="clientsAdd">＋ Добавить</button>
-     </div>
-     <div class="tools-row">
-      <select id="statusFilter" style="max-width:220px">
-       <option value="">Все статусы</option>
-       <option value="new">Новые</option>
-       <option value="in_progress">В работе</option>
-       <option value="thinking">Думают</option>
-       <option value="lost">Потерянные</option>
-       <option value="returned">Возвращённые</option>
-       <option value="sold">Проданы</option>
-      </select>
-     </div>
-     <div class="list" id="clientsList"></div>
-    </div>
-   </section>
+ <div class="grid stats-grid" style="margin-top:2px">
+  <div class="stat-card">
+   <div class="stat-label">Продано заявок</div>
+   <div class="stat-value" id="soldCount">0</div>
+   <div class="stat-note">Успешные сделки</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-label">Выручка по продажам</div>
+   <div class="stat-value" id="revenueCount">0 ₽</div>
+   <div class="stat-note">Сумма отмеченных продаж</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-label">Конверсия в продажу</div>
+   <div class="stat-value" id="conversionRate">0%</div>
+   <div class="stat-note">От всех заявок</div>
+  </div>
+  <div class="stat-card">
+   <div class="stat-label">Возврат потерянных</div>
+   <div class="stat-value" id="recoveryRate">0%</div>
+   <div class="stat-note">От потерянных заявок</div>
+  </div>
+ </div>
+</section>
 
-   <!-- ПОТЕРЯННЫЕ -->
-   <section class="page" id="page-lost">
-    <h2 class="section-title">Потерянные клиенты</h2>
-    <p class="section-desc">Заявки, с которыми стоит возобновить контакт.</p>
-    <div class="stats">
-     <div class="stat">
-      <div class="stat-value" id="lostTotal">0</div>
-      <div class="stat-label">Клиентов ждут возврата</div>
-     </div>
-     <div class="stat">
-      <div class="stat-value" id="lostPotential">0 ₽</div>
-      <div class="stat-label">Потенциальная сумма</div>
-     </div>
-    </div>
-    <div class="panel">
-     <div class="list" id="lostList"></div>
-    </div>
-   </section>
+<!-- ==================== КЛИЕНТЫ ==================== -->
+<section class="page" id="page-clients">
+ <div class="page-heading">
+  <div><h2>Все клиенты</h2><p>Управляйте заявками и следите за их статусом.</p></div>
+  <button class="btn primary" onclick="openNewLead()">＋ Новая заявка</button>
+ </div>
+ <div class="panel">
+  <div class="toolbar">
+   <input class="search-input" id="leadSearch" placeholder="Поиск по имени или телефону...">
+   <select class="search-input" id="statusFilter" style="max-width:190px">
+    <option value="">Все статусы</option>
+    <option value="new">Новые</option>
+    <option value="in_progress">В работе</option>
+    <option value="thinking">Думают</option>
+    <option value="lost">Потерянные</option>
+    <option value="returned">Возвращённые</option>
+    <option value="sold">Проданные</option>
+   </select>
+  </div>
+  <div class="list" id="clientsList">
+   <div class="empty-state">Загрузка клиентов...</div>
+  </div>
+ </div>
+</section>
 
-   <!-- АНАЛИТИКА -->
-   <section class="page" id="page-analytics">
-    <h2 class="section-title">Аналитика</h2>
-    <p class="section-desc">Показатели работы с заявками и возврата клиентов.</p>
-    <div class="stats">
-     <div class="stat"><div class="stat-value" id="aLost">0</div><div class="stat-label">Потеряно</div></div>
-     <div class="stat"><div class="stat-value" id="aReturned">0</div><div class="stat-label">Возвращено</div></div>
-     <div class="stat"><div class="stat-value" id="aRate">0%</div><div class="stat-label">Доля возврата</div></div>
-     <div class="stat"><div class="stat-value" id="aRevenue">0 ₽</div><div class="stat-label">Сумма возвращённых</div></div>
-    </div>
-    <div class="grid">
-     <div class="panel">
-      <h2>Причины потери клиентов</h2>
-      <div class="chart-bars" id="reasonChart"></div>
-     </div>
-     <div class="panel">
-      <h2>Заявки по статусам</h2>
-      <div id="statusChart"></div>
-     </div>
-    </div>
-   </section>
+<!-- ==================== ПОТЕРЯННЫЕ ==================== -->
+<section class="page" id="page-lost">
+ <div class="page-heading">
+  <div><h2>Потерянные заявки</h2><p>Верните клиентов, которые не дошли до покупки.</p></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head">
+   <h2>Клиенты, требующие повторного контакта</h2>
+   <span class="pill status-lost">Возврат клиентов</span>
+  </div>
+  <div class="list" id="lostList">
+   <div class="empty-state">Загрузка...</div>
+  </div>
+ </div>
+</section>
 
-   <!-- АВТОМАТИЗАЦИИ -->
-   <section class="page" id="page-automations">
-    <h2 class="section-title">Автоматизации</h2>
-    <p class="section-desc">Настраивайте правила повторного контакта и автоматические задачи.</p>
-    <div class="panel">
-     <div class="panel-head">
-      <h2>Правила автоматизации</h2>
-      <button class="btn primary" id="addRule">＋ Новое правило</button>
-     </div>
-     <div class="list" id="automationList"></div>
-    </div>
-    <div class="panel" style="margin-top:17px">
-     <div class="panel-head">
-      <h2>История автоматизаций</h2>
-      <button class="btn small" id="refreshRuns">Обновить</button>
-     </div>
-     <div class="list" id="automationRuns"></div>
-    </div>
-   </section>
+<!-- ==================== НАПОМИНАНИЯ ==================== -->
+<section class="page" id="page-reminders">
+ <div class="page-heading">
+  <div><h2>Напоминания и задачи</h2><p>Контролируйте следующие контакты с клиентами.</p></div>
+  <button class="btn primary" onclick="openNewReminder()">＋ Создать задачу</button>
+ </div>
+ <div class="panel">
+  <div class="panel-head">
+   <h2>Все напоминания</h2>
+   <span class="pill">CRM</span>
+  </div>
+  <div class="list" id="reminderList">
+   <div class="empty-state">Загрузка напоминаний...</div>
+  </div>
+ </div>
+</section>
 
-   <!-- ИИ -->
-   <section class="page" id="page-ai">
-    <h2 class="section-title">ИИ-помощник</h2>
-    <p class="section-desc">Рекомендации по работе с заявками и возврату клиентов.</p>
-    <div class="panel">
-     <h2>Рекомендации для бизнеса</h2>
-     <div class="list" id="aiRecommendations"></div>
-     <div class="notice">Рекомендации рассчитываются по данным CRM. Подключение внешней ИИ-модели будет отдельным этапом.</div>
-    </div>
-   </section>
+<!-- ==================== АНАЛИТИКА ==================== -->
+<section class="page" id="page-analytics">
+ <div class="page-heading">
+  <div><h2>Аналитика бизнеса</h2><p>Показатели заявок, продаж и возврата клиентов.</p></div>
+  <button class="btn" onclick="refreshAll()">↻ Обновить</button>
+ </div>
+ <div class="grid stats-grid">
+  <div class="stat-card"><div class="stat-label">Всего заявок</div><div class="stat-value" id="analyticsTotal">0</div></div>
+  <div class="stat-card"><div class="stat-label">Потеряно</div><div class="stat-value" id="analyticsLost">0</div></div>
+  <div class="stat-card"><div class="stat-label">Возвращено</div><div class="stat-value" id="analyticsReturned">0</div></div>
+  <div class="stat-card"><div class="stat-label">Продано</div><div class="stat-value" id="analyticsSold">0</div></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h2>Распределение заявок по статусам</h2></div>
+  <div id="analyticsChart"><div class="empty-state">Данные появятся после загрузки.</div></div>
+ </div>
+ <div class="grid two-columns">
+  <div class="stat-card">
+   <div class="stat-label">Конверсия в продажу</div>
+   <div class="stat-value" id="conversionRate">0%</div>
+   <p class="muted small">Доля заявок со статусом «Продана».</p>
+  </div>
+  <div class="stat-card">
+   <div class="stat-label">Доля возвращённых</div>
+   <div class="stat-value" id="recoveryRate">0%</div>
+   <p class="muted small">Доля возвращённых среди потерянных.</p>
+  </div>
+ </div>
+</section>
 
-   <!-- ИНТЕГРАЦИИ -->
-   <section class="page" id="page-integrations">
-    <h2 class="section-title">Интеграции</h2>
-    <p class="section-desc">Подключение источников заявок к LeadBack.</p>
-    <div class="grid">
-     <div class="panel">
-      <h2>✈ Telegram</h2>
-      <p class="sub">Принимайте обращения из Telegram и сохраняйте их в CRM.</p>
-      <span class="pill thinking">Требуется подключение бота</span>
-     </div>
-     <div class="panel">
-      <h2>⌘ Формы сайта</h2>
-      <p class="sub">Передавайте заявки с сайта напрямую в систему.</p>
-      <span class="pill thinking">Требуется серверный endpoint</span>
-     </div>
-    </div>
-    <div class="panel" style="margin-top:17px">
-     <h2>Сохранённые подключения</h2>
-     <div class="list" id="integrationList"></div>
-    </div>
-   </section>
+<!-- ==================== АВТОМАТИЗАЦИИ ==================== -->
+<section class="page" id="page-automations">
+ <div class="page-heading">
+  <div><h2>Автоматизации</h2><p>Правила для автоматического создания напоминаний.</p></div>
+  <button class="btn primary" onclick="openNewAutomation()">＋ Новое правило</button>
+ </div>
+ <div class="panel">
+  <div class="panel-head">
+   <h2>Мои правила</h2>
+   <span class="pill">Автоматизация</span>
+  </div>
+  <div class="list" id="automationList">
+   <div class="empty-state">Загрузка правил...</div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>Как это работает</h2>
+  <div class="grid two-columns">
+   <div class="feature-card">
+    <div class="feature-icon">↩</div>
+    <h3>Потерянная заявка</h3>
+    <p>Система проверяет потерянные заявки и может автоматически создать напоминание о повторном контакте.</p>
+   </div>
+   <div class="feature-card">
+    <div class="feature-icon">◷</div>
+    <h3>Нет контакта</h3>
+    <p>Если с клиентом давно не связывались, система может создать задачу для менеджера.</p>
+   </div>
+  </div>
+  <p class="muted small" style="margin:15px 0 0">
+   Выполнение правил зависит от настроенного серверного обработчика автоматизаций.
+  </p>
+ </div>
+</section>
 
-   <!-- КОМАНДА -->
-   <section class="page" id="page-team">
-    <h2 class="section-title">Команда</h2>
-    <p class="section-desc">Участники организации и их роли.</p>
-    <div class="panel">
-     <div class="list" id="teamList"></div>
-     <div class="notice">Приглашения участников будут подключены отдельным этапом.</div>
-    </div>
-   </section>
+<!-- ==================== ИИ ==================== -->
+<section class="page" id="page-ai">
+ <div class="page-heading">
+  <div><h2>ИИ-ассистент</h2><p>Помощник для работы с клиентами.</p></div>
+ </div>
+ <div class="grid two-columns">
+  <div class="feature-card">
+   <div class="feature-icon">✳</div>
+   <h3>Подготовка сообщений</h3>
+   <p>Создавайте персональные тексты для повторного контакта с потерянными клиентами.</p>
+  </div>
+  <div class="feature-card">
+   <div class="feature-icon">◈</div>
+   <h3>Анализ заявок</h3>
+   <p>Изучайте причины потери клиентов и находите точки роста продаж.</p>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:18px">
+  <h2>Рабочее пространство ИИ</h2>
+  <p class="muted">Подключение языковой модели и автоматическая генерация ответов требуют отдельного API и серверной настройки.</p>
+  <span class="pill">Интеграция пока не подключена</span>
+ </div>
+</section>
 
-   <!-- ТАРИФ -->
-   <section class="page" id="page-billing">
-    <h2 class="section-title">Тариф и оплата</h2>
-    <p class="section-desc">Информация о подписке вашей организации.</p>
-    <div class="panel">
-     <span class="tag">ТЕКУЩИЙ ПЛАН</span>
-     <div class="kpi" id="planName" style="margin-top:12px">FREE</div>
-     <div class="sub" id="planStatus">Загрузка информации...</div>
-     <hr>
-     <p class="sub">Подключение платёжного провайдера и управление подпиской будут реализованы отдельным модулем.</p>
-    </div>
-   </section>
+<!-- ==================== ИНТЕГРАЦИИ ==================== -->
+<section class="page" id="page-integrations">
+ <div class="page-heading">
+  <div><h2>Интеграции</h2><p>Подключение источников заявок.</p></div>
+ </div>
+ <div class="grid two-columns">
+  <div class="feature-card">
+   <div class="feature-icon">✈</div>
+   <h3>Telegram</h3>
+   <p>Приём заявок и уведомления через Telegram-бота.</p>
+   <span class="pill">Требуется подключение</span>
+  </div>
+  <div class="feature-card">
+   <div class="feature-icon">⌘</div>
+   <h3>Сайт компании</h3>
+   <p>Приём заявок с сайта через защищённый API.</p>
+   <span class="pill">Требуется настройка</span>
+  </div>
+  <div class="feature-card">
+   <div class="feature-icon">▣</div>
+   <h3>Авито</h3>
+   <p>Импорт заявок при наличии доступного API или интеграционного сервиса.</p>
+   <span class="pill">Требуется подключение</span>
+  </div>
+  <div class="feature-card">
+   <div class="feature-icon">↗</div>
+   <h3>Ручное добавление</h3>
+   <p>Добавляйте заявки из любых источников прямо в CRM.</p>
+   <span class="pill status-returned">Доступно</span>
+  </div>
+ </div>
+</section>
 
-   <!-- НАСТРОЙКИ -->
-   <section class="page" id="page-settings">
-    <h2 class="section-title">Настройки</h2>
-    <p class="section-desc">Параметры вашей организации.</p>
-    <div class="panel">
-     <form id="settingsForm">
-      <div class="field">
-       <label>Название компании</label>
-       <input id="settingCompany" disabled>
-      </div>
-      <div class="field">
-       <label>Язык интерфейса</label>
-       <select id="settingLanguage">
-        <option value="ru">Русский</option>
-        <option value="en">English</option>
-        <option value="et">Eesti</option>
-       </select>
-      </div>
-      <div class="field">
-       <label>Валюта</label>
-       <select id="settingCurrency">
-        <option value="RUB">RUB — ₽</option>
-        <option value="EUR">EUR — €</option>
-        <option value="USD">USD — $</option>
-       </select>
-      </div>
-      <div class="field">
-       <label>Часовой пояс</label>
-       <input id="settingTimezone" value="Europe/Moscow">
-      </div>
-      <div class="field">
-       <label>Описание компании</label>
-       <textarea id="settingDescription"></textarea>
-      </div>
-      <button class="btn primary">Сохранить настройки</button>
-      <div id="settingsMessage" class="notice"></div>
-     </form>
-    </div>
-   </section>
+<!-- ==================== КОМАНДА ==================== -->
+<section class="page" id="page-team">
+ <div class="page-heading">
+  <div><h2>Команда</h2><p>Участники рабочего пространства.</p></div>
+ </div>
+ <div class="panel">
+  <h2>Ваша компания</h2>
+  <div id="teamInfo" class="muted small">Информация о компании загружается...</div>
+  <p class="muted small" style="margin-top:15px">
+   Приглашения сотрудников и распределение ролей требуют отдельной настройки.
+  </p>
+ </div>
+</section>
 
+<!-- ==================== НАСТРОЙКИ ==================== -->
+<section class="page" id="page-settings">
+ <div class="page-heading">
+  <div><h2>Настройки</h2><p>Основная информация о компании.</p></div>
+ </div>
+ <div class="panel">
+  <form id="settingsForm">
+   <div class="field">
+    <label>Название компании</label>
+    <input id="settingCompanyName" placeholder="Название компании">
+   </div>
+   <div class="field">
+    <label>Рынок</label>
+    <select id="settingMarket">
+     <option value="both">Россия и Эстония</option>
+     <option value="ru">Россия</option>
+     <option value="ee">Эстония</option>
+    </select>
+   </div>
+   <div class="field">
+    <label>Валюта</label>
+    <select id="settingCurrency">
+     <option value="RUB">Российский рубль (RUB)</option>
+     <option value="EUR">Евро (EUR)</option>
+    </select>
+   </div>
+   <button class="btn primary" type="submit">Сохранить настройки</button>
+   <div id="settingsError" class="error"></div>
+  </form>
+ </div>
+</section>
 
-<!-- МОДАЛЬНОЕ ОКНО КЛИЕНТА -->
+<!-- ==================== МОДАЛЬНОЕ ОКНО ЗАЯВКИ ==================== -->
 <div class="modal-bg" id="leadModal">
  <div class="modal">
   <div class="modal-head">
    <h2 id="leadModalTitle">Новая заявка</h2>
    <button class="close" data-close="leadModal">✕</button>
   </div>
-
   <form id="leadForm">
    <input type="hidden" id="leadId">
-
    <div class="form-grid">
     <div class="field">
      <label>Имя клиента *</label>
@@ -751,21 +731,18 @@ textarea{min-height:90px;resize:vertical}
      </select>
     </div>
     <div class="field">
-     <label>Потенциальная сумма</label>
-     <input id="fValue" type="number" min="0" step="0.01" placeholder="Например, 50000">
+     <label>Потенциальная сумма, ₽</label>
+     <input id="fValue" type="number" min="0" step="0.01" placeholder="50000">
     </div>
    </div>
-
    <div class="field">
     <label>Описание заявки</label>
     <textarea id="fDescription" placeholder="Что нужно клиенту?"></textarea>
    </div>
-
    <div class="field">
     <label>Заметки</label>
     <textarea id="fNotes" placeholder="Дополнительная информация..."></textarea>
    </div>
-
    <div class="field">
     <label>Причина потери</label>
     <select id="fLostReason">
@@ -778,7 +755,6 @@ textarea{min-height:90px;resize:vertical}
      <option value="other">Другое</option>
     </select>
    </div>
-
    <div class="modal-actions">
     <button class="btn primary" type="submit" id="saveLeadBtn">Сохранить заявку</button>
     <button class="btn" type="button" data-close="leadModal">Отмена</button>
@@ -786,30 +762,27 @@ textarea{min-height:90px;resize:vertical}
    </div>
    <div id="leadFormError" class="error"></div>
   </form>
-
   <div id="leadExtra" class="hidden">
    <hr>
    <div class="panel-head">
     <h2>Напоминания</h2>
-    <button class="btn small" id="addReminder">＋ Добавить</button>
+    <button class="btn small" type="button" id="addReminder">＋ Добавить</button>
    </div>
    <div class="list" id="leadReminders"></div>
-
    <hr>
-   <h2 style="margin-bottom:13px">История изменений</h2>
+   <h2>История изменений</h2>
    <div class="list" id="leadActivities"></div>
   </div>
  </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО НАПОМИНАНИЯ -->
+<!-- ==================== МОДАЛЬНОЕ ОКНО НАПОМИНАНИЯ ==================== -->
 <div class="modal-bg" id="reminderModal">
- <div class="modal" style="max-width:480px">
+ <div class="modal compact">
   <div class="modal-head">
    <h2>Новое напоминание</h2>
    <button class="close" data-close="reminderModal">✕</button>
   </div>
-
   <form id="reminderForm">
    <div class="field">
     <label>Название задачи *</label>
@@ -828,57 +801,46 @@ textarea{min-height:90px;resize:vertical}
  </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО АВТОМАТИЗАЦИИ -->
+<!-- ==================== МОДАЛЬНОЕ ОКНО АВТОМАТИЗАЦИИ ==================== -->
 <div class="modal-bg" id="automationModal">
- <div class="modal" style="max-width:520px">
+ <div class="modal compact">
   <div class="modal-head">
    <h2 id="automationModalTitle">Новое правило</h2>
    <button class="close" data-close="automationModal">✕</button>
   </div>
-
   <form id="automationForm">
    <input type="hidden" id="ruleId">
-
    <div class="field">
     <label>Название правила *</label>
-    <input id="ruleName" required placeholder="Повторный контакт через 3 дня">
+    <input id="ruleName" required placeholder="Повторный контакт">
    </div>
-
    <div class="field">
     <label>Когда запускать</label>
     <select id="ruleTrigger">
-     <option value="lead_created">Создана новая заявка</option>
-     <option value="status_lost">Клиент стал потерянным</option>
-     <option value="status_thinking">Клиент думает</option>
+     <option value="lead_lost">Клиент стал потерянным</option>
      <option value="no_contact">Нет контакта с клиентом</option>
     </select>
    </div>
-
    <div class="field">
     <label>Действие</label>
     <select id="ruleAction">
      <option value="create_reminder">Создать напоминание</option>
-     <option value="notify">Создать уведомление в CRM</option>
     </select>
    </div>
-
    <div class="field">
     <label>Задержка, часов</label>
     <input id="ruleDelay" type="number" min="0" max="720" value="24">
    </div>
-
    <div class="field">
     <label>Текст напоминания</label>
     <textarea id="ruleMessage" placeholder="Связаться с клиентом повторно"></textarea>
    </div>
-
    <div class="field">
     <label style="display:flex;align-items:center;gap:9px">
      <input id="ruleEnabled" type="checkbox" checked style="width:auto">
      Включить правило
     </label>
    </div>
-
    <div class="modal-actions">
     <button class="btn primary" type="submit">Сохранить правило</button>
     <button class="btn" type="button" data-close="automationModal">Отмена</button>
@@ -888,12 +850,53 @@ textarea{min-height:90px;resize:vertical}
  </div>
 </div>
 
+<!-- ==================== СТИЛИ МОДАЛЬНЫХ ОКОН ==================== -->
+<style>
+.modal-bg{
+ position:fixed;inset:0;z-index:1000;background:#030711c9;
+ backdrop-filter:blur(9px);display:none;align-items:center;
+ justify-content:center;padding:18px;overflow-y:auto
+}
+.modal-bg.active{display:flex}
+.modal{
+ width:100%;max-width:700px;max-height:92vh;overflow-y:auto;
+ padding:25px;border:1px solid var(--line);border-radius:22px;
+ background:#111c30;box-shadow:0 30px 100px #0009;
+ animation:appear .25s ease
+}
+.modal.compact{max-width:490px}
+.modal-head{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;margin-bottom:20px
+}
+.modal-head h2{margin:0}
+.close{
+ width:35px;height:35px;border-radius:10px;border:1px solid var(--line);
+ background:#ffffff08;color:white;font-size:17px
+}
+.close:hover{background:#ffffff18}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.modal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.modal hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.modal .panel-head{margin-top:12px}
+#leadExtra{margin-top:20px}
+#leadExtra h2{margin-bottom:14px}
+@media(max-width:600px){
+ .modal{padding:19px 15px;max-height:95vh}
+ .form-grid{grid-template-columns:1fr}
+ .modal-actions .btn{flex:1}
+}
+</style>
+
+<!-- ==================== ЗАВЕРШЕНИЕ HTML ==================== -->
+  </main>
+ </div>
+</div>
 
 <script>
-/* =========================================================
-   LEADBACK — ОСНОВНАЯ ЛОГИКА
-   Supabase / CRM / Напоминания / Аналитика / Автоматизации
-========================================================= */
+/* =====================================================
+   LEADBACK — SUPABASE И ОСНОВНАЯ ЛОГИКА
+===================================================== */
 
 const SUPABASE_URL = "https://mvomdcqfcqtvcbqtstau.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0ivKSb_PEj3vPfw_Cs_BcA_rZICD0SV";
@@ -907,73 +910,75 @@ let reminders = [];
 let automationRules = [];
 let currentLeadId = null;
 
-/* -------------------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ -------------------- */
+/* ==================== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==================== */
 
 const $ = id => document.getElementById(id);
 
 function esc(value) {
- return String(value ?? "").replace(/[&<>"']/g, char => ({
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
- }[char]));
+ }[c]));
+}
+
+function setText(id, value) {
+ document.querySelectorAll("#" + CSS.escape(id)).forEach(el => {
+  el.textContent = value;
+ });
 }
 
 function money(value) {
  return new Intl.NumberFormat("ru-RU", {
-  style:"currency", currency:"RUB", maximumFractionDigits:0
+  style:"currency",
+  currency:org?.currency || "RUB",
+  maximumFractionDigits:0
  }).format(Number(value) || 0);
 }
 
-function dt(value) {
+function dateText(value) {
  if (!value) return "Не указано";
- const date = new Date(value);
- return isNaN(date) ? "Не указано" :
-  date.toLocaleString("ru-RU", {
-   day:"2-digit",month:"2-digit",year:"numeric",
-   hour:"2-digit",minute:"2-digit"
-  });
+ const d = new Date(value);
+ if (isNaN(d.getTime())) return "Не указано";
+ return d.toLocaleString("ru-RU", {
+  day:"2-digit",month:"2-digit",year:"numeric",
+  hour:"2-digit",minute:"2-digit"
+ });
 }
 
 function notify(message, type="success") {
- let box = $("toast");
- if (!box) {
-  box = document.createElement("div");
-  box.id = "toast";
-  document.body.appendChild(box);
+ let el = $("toast");
+ if (!el) {
+  el = document.createElement("div");
+  el.id = "toast";
+  document.body.appendChild(el);
  }
- box.textContent = message;
- box.className = "toast " + type;
- box.style.cssText =
-  "position:fixed;right:20px;bottom:20px;z-index:99999;" +
-  "padding:14px 20px;border-radius:12px;background:#182638;" +
-  "color:white;box-shadow:0 10px 40px #0005;max-width:90%;";
- clearTimeout(window.__toastTimer);
- window.__toastTimer = setTimeout(() => box.remove(), 3500);
+ el.textContent = message;
+ el.className = "toast" + (type === "error" ? " error" : "");
+ clearTimeout(window.toastTimer);
+ window.toastTimer = setTimeout(() => el.remove(), 3500);
 }
 
 function showError(id, message) {
- const el = $(id);
- if (el) el.textContent = message || "";
+ if ($(id)) $(id).textContent = message || "";
 }
 
-function setLoading(button, loading, text) {
+function setLoading(button, loading, text="Загрузка...") {
  if (!button) return;
- button.disabled = loading;
  if (loading) {
   button.dataset.oldText = button.textContent;
-  button.textContent = text || "Загрузка...";
- } else if (button.dataset.oldText) {
-  button.textContent = button.dataset.oldText;
+  button.textContent = text;
+  button.disabled = true;
+ } else {
+  button.textContent = button.dataset.oldText || button.textContent;
+  button.disabled = false;
  }
 }
 
 function openModal(id) {
- const el = $(id);
- if (el) el.classList.add("active");
+ $(id)?.classList.add("active");
 }
 
 function closeModal(id) {
- const el = $(id);
- if (el) el.classList.remove("active");
+ $(id)?.classList.remove("active");
 }
 
 function statusName(status) {
@@ -998,41 +1003,40 @@ function sourceName(source) {
  })[source] || source || "Не указан";
 }
 
-function setText(id, value) {
- const el = $(id);
- if (el) el.textContent = value;
-}
-
-/* -------------------- АВТОРИЗАЦИЯ -------------------- */
+/* ==================== АВТОРИЗАЦИЯ ==================== */
 
 async function login(event) {
- event?.preventDefault();
+ event.preventDefault();
 
- const email = $("email")?.value.trim();
- const password = $("password")?.value;
+ const email = $("email").value.trim();
+ const password = $("password").value;
+ const button = $("loginButton");
+
+ showError("loginError", "");
 
  if (!email || !password) {
-  showError("loginError", "Введите email и пароль.");
+  showError("loginError","Введите email и пароль.");
   return;
  }
 
- const button = $("loginForm")?.querySelector('[type="submit"]');
- setLoading(button, true, "Входим...");
+ setLoading(button,true,"Входим...");
 
- const { data, error } = await db.auth.signInWithPassword({
-  email, password
- });
+ try {
+  const {data,error} = await db.auth.signInWithPassword({
+   email,password
+  });
 
- setLoading(button, false);
+  if (error) throw error;
 
- if (error) {
-  showError("loginError", "Ошибка входа: " + error.message);
-  return;
+  currentUser = data.user;
+  await startApp();
+
+ } catch(error) {
+  console.error("LOGIN ERROR:",error);
+  showError("loginError","Ошибка входа: " + error.message);
+ } finally {
+  setLoading(button,false);
  }
-
- currentUser = data.user;
- showError("loginError", "");
- await startApp();
 }
 
 async function logout() {
@@ -1041,82 +1045,94 @@ async function logout() {
  org = null;
  leads = [];
  reminders = [];
-
- $("app")?.classList.add("hidden");
- $("loginScreen")?.classList.remove("hidden");
+ $("app").classList.add("hidden");
+ $("loginScreen").classList.remove("hidden");
 }
 
 async function loadCompany() {
  if (!currentUser) throw new Error("Пользователь не авторизован.");
 
- const { data: membership, error } = await db
+ const {data:membership,error} = await db
   .from("memberships")
-  .select("organization_id, role")
-  .eq("user_id", currentUser.id)
+  .select("organization_id,role")
+  .eq("user_id",currentUser.id)
   .limit(1)
   .maybeSingle();
 
  if (error) throw error;
 
  if (!membership?.organization_id) {
-  throw new Error("Для аккаунта не найдена компания. Проверьте memberships в Supabase.");
+  throw new Error("Для аккаунта не найдена компания. Проверьте таблицу memberships.");
  }
 
- const { data: company, error: companyError } = await db
+ const {data:company,error:companyError} = await db
   .from("organizations")
   .select("*")
-  .eq("id", membership.organization_id)
+  .eq("id",membership.organization_id)
   .single();
 
  if (companyError) throw companyError;
 
  org = company;
- setText("companyName", org.name || "Моя компания");
+
+ setText("companyName",org.name || "Моя компания");
+ setText("companyTag",org.name || "Рабочее пространство");
+ setText("userEmail",currentUser.email || "Пользователь");
+
+ if ($("settingCompanyName")) $("settingCompanyName").value = org.name || "";
+ if ($("settingMarket")) $("settingMarket").value = org.market || "both";
+ if ($("settingCurrency")) $("settingCurrency").value = org.currency || "RUB";
+
+ if ($("teamInfo")) {
+  $("teamInfo").textContent =
+   "Компания: " + (org.name || "Без названия") +
+   " · Ваша роль: " + (membership.role || "участник");
+ }
 }
 
 async function startApp() {
  try {
-  $("loginScreen")?.classList.add("hidden");
-  $("app")?.classList.remove("hidden");
+  if (!currentUser) throw new Error("Нет активной сессии.");
 
   await loadCompany();
+
+  $("loginScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
   await refreshAll();
   showPage("dashboard");
 
- } catch (error) {
-  console.error(error);
-  notify(error.message || "Не удалось загрузить компанию", "error");
-  $("loginScreen")?.classList.remove("hidden");
-  $("app")?.classList.add("hidden");
+ } catch(error) {
+  console.error("START ERROR:",error);
+  $("app").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  showError("loginError","Ошибка запуска: " + error.message);
  }
 }
 
-/* -------------------- ЗАГРУЗКА ДАННЫХ -------------------- */
+/* ==================== ЗАГРУЗКА ДАННЫХ ==================== */
 
 async function loadLeads() {
- if (!org) return;
-
- const { data, error } = await db
+ const {data,error} = await db
   .from("leads")
   .select("*")
-  .eq("organization_id", org.id)
-  .order("created_at", { ascending:false });
+  .eq("organization_id",org.id)
+  .order("created_at",{ascending:false});
 
  if (error) throw error;
 
  leads = data || [];
  renderLeads();
  updateStats();
+ renderAnalytics();
 }
 
 async function loadReminders() {
- if (!org) return;
-
- const { data, error } = await db
+ const {data,error} = await db
   .from("reminders")
   .select("*")
-  .eq("organization_id", org.id)
-  .order("due_at", { ascending:true });
+  .eq("organization_id",org.id)
+  .order("due_at",{ascending:true});
 
  if (error) throw error;
 
@@ -1126,16 +1142,16 @@ async function loadReminders() {
 }
 
 async function loadAutomationRules() {
- if (!org) return;
-
- const { data, error } = await db
+ const {data,error} = await db
   .from("automation_rules")
   .select("*")
-  .eq("organization_id", org.id)
-  .order("created_at", { ascending:false });
+  .eq("organization_id",org.id)
+  .order("created_at",{ascending:false});
 
  if (error) {
-  console.warn("Автоматизации:", error.message);
+  console.warn("Ошибка автоматизаций:",error.message);
+  automationRules = [];
+  renderAutomationRules();
   return;
  }
 
@@ -1144,100 +1160,109 @@ async function loadAutomationRules() {
 }
 
 async function refreshAll() {
+ if (!org) return;
+
  try {
   await loadLeads();
   await loadReminders();
   await loadAutomationRules();
-  renderAnalytics();
- } catch (error) {
-  console.error(error);
-  notify("Ошибка загрузки: " + error.message, "error");
+ } catch(error) {
+  console.error("REFRESH ERROR:",error);
+  notify("Ошибка загрузки: " + error.message,"error");
  }
 }
 
-/* -------------------- СТАТИСТИКА -------------------- */
+/* ==================== СТАТИСТИКА ==================== */
 
 function updateStats() {
  const total = leads.length;
- const fresh = leads.filter(x => x.status === "new").length;
- const lost = leads.filter(x => x.status === "lost").length;
- const returned = leads.filter(x => x.status === "returned").length;
- const sold = leads.filter(x => x.status === "sold").length;
+ const fresh = leads.filter(x=>x.status==="new").length;
+ const lost = leads.filter(x=>x.status==="lost").length;
+ const returned = leads.filter(x=>x.status==="returned").length;
+ const sold = leads.filter(x=>x.status==="sold").length;
 
- setText("totalCount", total);
- setText("newCount", fresh);
- setText("lostCount", lost);
- setText("returnedCount", returned);
- setText("soldCount", sold);
+ setText("totalCount",total);
+ setText("newCount",fresh);
+ setText("lostCount",lost);
+ setText("returnedCount",returned);
+ setText("soldCount",sold);
 
  const revenue = leads
-  .filter(x => x.status === "sold")
-  .reduce((sum, x) => sum + Number(x.estimated_value || 0), 0);
+  .filter(x=>x.status==="sold")
+  .reduce((sum,x)=>sum+Number(x.estimated_value||0),0);
 
- setText("revenueCount", money(revenue));
- setText("revenue", money(revenue));
+ setText("revenueCount",money(revenue));
 }
 
-/* -------------------- СПИСОК КЛИЕНТОВ -------------------- */
+/* ==================== КЛИЕНТЫ ==================== */
 
-function renderLeads() {
- const containers = [
-  $("leadsList"), $("clientsList"), $("lostList")
- ].filter(Boolean);
-
- containers.forEach(container => {
-  let list = leads;
-
-  if (container.id === "lostList") {
-   list = leads.filter(x => x.status === "lost");
-  }
-
-  if (container.id === "clientsList") {
-   list = leads;
-  }
-
-  if (!list.length) {
-   container.innerHTML =
-    '<div class="empty-state">Пока заявок нет. Добавьте первую заявку.</div>';
-   return;
-  }
-
-  container.innerHTML = list.map(lead => `
-   <div class="lead" data-lead-id="${esc(lead.id)}">
-    <div class="lead-main">
-     <div class="lead-name">${esc(lead.name)}</div>
-     <div class="lead-info">
-      ${esc(lead.phone || "Телефон не указан")}
-      · ${esc(sourceName(lead.source))}
-     </div>
-    </div>
-    <div class="lead-side">
-     <span class="pill status-${esc(lead.status)}">
-      ${esc(statusName(lead.status))}
-     </span>
-     <div class="lead-value">${money(lead.estimated_value)}</div>
+function createLeadHTML(lead) {
+ return `
+  <div class="lead" data-lead-id="${esc(lead.id)}">
+   <div class="lead-main">
+    <div class="lead-name">${esc(lead.name)}</div>
+    <div class="lead-info">
+     ${esc(lead.phone || "Телефон не указан")}
+     · ${esc(sourceName(lead.source))}
     </div>
    </div>
-  `).join("");
+   <div class="lead-side">
+    <span class="pill status-${esc(lead.status)}">
+     ${esc(statusName(lead.status))}
+    </span>
+    <div class="lead-value">${money(lead.estimated_value)}</div>
+   </div>
+  </div>
+ `;
+}
 
-  container.querySelectorAll("[data-lead-id]").forEach(item => {
-   item.addEventListener("click", () => {
-    openLead(item.dataset.leadId);
-   });
-  });
+function renderLeads() {
+ const dashboard = $("dashboardLeads");
+ const clients = $("clientsList");
+ const lost = $("lostList");
+
+ if (dashboard) {
+  dashboard.innerHTML = leads.length
+   ? leads.slice(0,5).map(createLeadHTML).join("")
+   : '<div class="empty-state">Заявок пока нет. Добавьте первую.</div>';
+ }
+
+ const search = ($("leadSearch")?.value || "").toLowerCase().trim();
+ const filter = $("statusFilter")?.value || "";
+
+ const filtered = leads.filter(lead => {
+  const text = `${lead.name} ${lead.phone || ""} ${lead.email || ""}`.toLowerCase();
+  return (!search || text.includes(search)) &&
+   (!filter || lead.status === filter);
+ });
+
+ if (clients) {
+  clients.innerHTML = filtered.length
+   ? filtered.map(createLeadHTML).join("")
+   : '<div class="empty-state">Клиенты не найдены.</div>';
+ }
+
+ const lostLeads = leads.filter(x=>x.status==="lost");
+
+ if (lost) {
+  lost.innerHTML = lostLeads.length
+   ? lostLeads.map(createLeadHTML).join("")
+   : '<div class="empty-state">Потерянных заявок пока нет.</div>';
+ }
+
+ document.querySelectorAll("[data-lead-id]").forEach(item => {
+  item.onclick = () => openLead(item.dataset.leadId);
  });
 }
 
-/* -------------------- СОЗДАНИЕ И РЕДАКТИРОВАНИЕ ЗАЯВКИ -------------------- */
-
 function resetLeadForm() {
- $("leadForm")?.reset();
- if ($("leadId")) $("leadId").value = "";
- showError("leadFormError", "");
- if ($("leadModalTitle")) $("leadModalTitle").textContent = "Новая заявка";
- if ($("saveLeadBtn")) $("saveLeadBtn").textContent = "Сохранить заявку";
- $("leadExtra")?.classList.add("hidden");
- $("deleteLeadBtn")?.classList.add("hidden");
+ $("leadForm").reset();
+ $("leadId").value = "";
+ showError("leadFormError","");
+ $("leadModalTitle").textContent = "Новая заявка";
+ $("saveLeadBtn").textContent = "Сохранить заявку";
+ $("leadExtra").classList.add("hidden");
+ $("deleteLeadBtn").classList.add("hidden");
  currentLeadId = null;
 }
 
@@ -1247,7 +1272,7 @@ function openNewLead() {
 }
 
 async function openLead(id) {
- const lead = leads.find(x => x.id === id);
+ const lead = leads.find(x=>x.id===id);
  if (!lead) return;
 
  currentLeadId = id;
@@ -1261,19 +1286,14 @@ async function openLead(id) {
  $("fValue").value = lead.estimated_value || "";
  $("fDescription").value = lead.description || "";
  $("fNotes").value = lead.notes || "";
+ $("fLostReason").value = lead.lost_reason || "";
 
- if ($("fLostReason")) {
-  $("fLostReason").value = lead.lost_reason || "";
- } else if ($("fReason")) {
-  $("fReason").value = lead.lost_reason || "";
- }
+ $("leadModalTitle").textContent = "Карточка клиента";
+ $("saveLeadBtn").textContent = "Сохранить изменения";
+ $("leadExtra").classList.remove("hidden");
+ $("deleteLeadBtn").classList.remove("hidden");
 
- if ($("leadModalTitle")) $("leadModalTitle").textContent = "Карточка клиента";
- if ($("saveLeadBtn")) $("saveLeadBtn").textContent = "Сохранить изменения";
-
- $("leadExtra")?.classList.remove("hidden");
- $("deleteLeadBtn")?.classList.remove("hidden");
-
+ showError("leadFormError","");
  openModal("leadModal");
 
  await loadLeadReminders(id);
@@ -1283,75 +1303,76 @@ async function openLead(id) {
 async function saveLead(event) {
  event.preventDefault();
 
- if (!org) return;
-
- const id = $("leadId")?.value;
- const name = $("fName")?.value.trim();
+ const id = $("leadId").value;
+ const name = $("fName").value.trim();
 
  if (!name) {
-  showError("leadFormError", "Укажите имя клиента.");
+  showError("leadFormError","Введите имя клиента.");
   return;
  }
 
- const reason = $("fLostReason")?.value || $("fReason")?.value || "";
+ const status = $("fStatus").value;
+ const reason = $("fLostReason").value;
 
  const payload = {
   organization_id:org.id,
   name,
-  phone:$("fPhone")?.value.trim() || null,
-  email:$("fEmail")?.value.trim() || null,
-  source:$("fSource")?.value || "manual",
-  status:$("fStatus")?.value || "new",
-  estimated_value:Number($("fValue")?.value || 0),
-  description:$("fDescription")?.value.trim() || null,
-  notes:$("fNotes")?.value.trim() || null,
-  lost_reason:reason || null,
+  phone:$("fPhone").value.trim() || null,
+  email:$("fEmail").value.trim() || null,
+  source:$("fSource").value,
+  status,
+  estimated_value:Number($("fValue").value || 0),
+  description:$("fDescription").value.trim() || null,
+  notes:$("fNotes").value.trim() || null,
+  lost_reason:status==="lost" ? (reason || null) : null,
   updated_at:new Date().toISOString()
  };
 
  const button = $("saveLeadBtn");
- setLoading(button, true, "Сохраняем...");
- showError("leadFormError", "");
+ setLoading(button,true,"Сохраняем...");
+ showError("leadFormError","");
 
- let result;
+ try {
+  let result;
 
- if (id) {
-  result = await db
-   .from("leads")
-   .update(payload)
-   .eq("id", id)
-   .eq("organization_id", org.id);
- } else {
-  result = await db
-   .from("leads")
-   .insert(payload);
+  if (id) {
+   result = await db.from("leads")
+    .update(payload)
+    .eq("id",id)
+    .eq("organization_id",org.id);
+  } else {
+   result = await db.from("leads").insert(payload);
+  }
+
+  if (result.error) throw result.error;
+
+  closeModal("leadModal");
+  resetLeadForm();
+  await refreshAll();
+
+  notify(id ? "Изменения сохранены" : "Заявка добавлена");
+
+ } catch(error) {
+  console.error(error);
+  showError("leadFormError",error.message);
+ } finally {
+  setLoading(button,false);
  }
-
- setLoading(button, false);
-
- if (result.error) {
-  showError("leadFormError", result.error.message);
-  return;
- }
-
- closeModal("leadModal");
- resetLeadForm();
- await refreshAll();
- notify(id ? "Изменения сохранены" : "Заявка добавлена");
 }
 
 async function deleteLead() {
- const id = $("leadId")?.value;
- if (!id || !confirm("Удалить эту заявку без возможности восстановления?")) return;
+ const id = $("leadId").value;
+ if (!id) return;
 
- const { error } = await db
-  .from("leads")
+ if (!confirm("Удалить заявку? Это действие нельзя отменить.")) return;
+
+ const {error} = await db.from("leads")
   .delete()
-  .eq("id", id)
-  .eq("organization_id", org.id);
+  .eq("id",id)
+  .eq("organization_id",org.id);
 
  if (error) {
-  notify("Не удалось удалить: " + error.message, "error");
+  notify("Ошибка удаления: "+error.message,"error");
   return;
  }
 
@@ -1360,16 +1381,28 @@ async function deleteLead() {
  notify("Заявка удалена");
 }
 
-/* -------------------- НАПОМИНАНИЯ -------------------- */
+/* ==================== НАПОМИНАНИЯ ==================== */
+
+function openNewReminder() {
+ $("reminderForm").reset();
+ showError("reminderError","");
+ currentLeadId = null;
+
+ const d = new Date(Date.now()+60*60*1000);
+ d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+
+ $("reminderDate").value = d.toISOString().slice(0,16);
+ openModal("reminderModal");
+}
 
 async function createReminder(event) {
  event.preventDefault();
 
- const title = $("reminderTitle")?.value.trim();
- const due = $("reminderDate")?.value;
+ const title = $("reminderTitle").value.trim();
+ const due = $("reminderDate").value;
 
  if (!title || !due) {
-  showError("reminderError", "Заполните название и дату.");
+  showError("reminderError","Заполните название и дату.");
   return;
  }
 
@@ -1382,51 +1415,21 @@ async function createReminder(event) {
   completed:false
  };
 
- const { error } = await db.from("reminders").insert(payload);
+ const {error} = await db.from("reminders").insert(payload);
 
  if (error) {
-  showError("reminderError", error.message);
+  showError("reminderError",error.message);
   return;
  }
 
- $("reminderForm")?.reset();
  closeModal("reminderModal");
+ $("reminderForm").reset();
+
  await loadReminders();
 
  if (currentLeadId) await loadLeadReminders(currentLeadId);
+
  notify("Напоминание создано");
-}
-
-async function loadLeadReminders(leadId) {
- const container = $("leadReminders");
- if (!container) return;
-
- const { data, error } = await db
-  .from("reminders")
-  .select("*")
-  .eq("organization_id", org.id)
-  .eq("lead_id", leadId)
-  .order("due_at", { ascending:true });
-
- if (error) {
-  container.textContent = "Не удалось загрузить напоминания.";
-  return;
- }
-
- if (!data?.length) {
-  container.innerHTML = '<div class="empty-state">Напоминаний пока нет.</div>';
-  return;
- }
-
- container.innerHTML = data.map(item => `
-  <div class="reminder-item">
-   <div>
-    <strong>${esc(item.title)}</strong>
-    <div class="lead-info">${dt(item.due_at)}</div>
-   </div>
-   <span>${item.completed ? "Выполнено" : "Ожидает"}</span>
-  </div>
- `).join("");
 }
 
 function renderReminders() {
@@ -1438,21 +1441,21 @@ function renderReminders() {
   return;
  }
 
- container.innerHTML = reminders.map(item => `
+ container.innerHTML = reminders.map(item=>`
   <div class="reminder-item">
    <div>
     <strong>${esc(item.title)}</strong>
-    <div class="lead-info">${dt(item.due_at)}</div>
+    <div class="lead-info">${dateText(item.due_at)}</div>
+    <span class="pill">${item.completed?"Выполнено":"Ожидает"}</span>
    </div>
-   <button class="btn small" data-complete="${esc(item.id)}"
-    ${item.completed ? "disabled" : ""}>
-    ${item.completed ? "Готово" : "Выполнить"}
-   </button>
+   ${item.completed ? "" : `
+    <button class="btn small" data-complete="${esc(item.id)}">Выполнить</button>
+   `}
   </div>
  `).join("");
 
- container.querySelectorAll("[data-complete]").forEach(button => {
-  button.addEventListener("click", () => completeReminder(button.dataset.complete));
+ container.querySelectorAll("[data-complete]").forEach(button=>{
+  button.onclick = ()=>completeReminder(button.dataset.complete);
  });
 }
 
@@ -1461,16 +1464,18 @@ function renderTodayReminders() {
  if (!container) return;
 
  const today = new Date().toDateString();
- const items = reminders.filter(item =>
-  !item.completed && new Date(item.due_at).toDateString() === today
+
+ const items = reminders.filter(item=>
+  !item.completed &&
+  new Date(item.due_at).toDateString()===today
  );
 
  container.innerHTML = items.length
-  ? items.map(item => `
+  ? items.map(item=>`
     <div class="reminder-item">
      <div>
       <strong>${esc(item.title)}</strong>
-      <div class="lead-info">${dt(item.due_at)}</div>
+      <div class="lead-info">${dateText(item.due_at)}</div>
      </div>
     </div>
    `).join("")
@@ -1478,209 +1483,214 @@ function renderTodayReminders() {
 }
 
 async function completeReminder(id) {
- const { error } = await db
-  .from("reminders")
-  .update({ completed:true })
-  .eq("id", id)
-  .eq("organization_id", org.id);
+ const {error} = await db.from("reminders")
+  .update({completed:true})
+  .eq("id",id)
+  .eq("organization_id",org.id);
 
  if (error) {
-  notify(error.message, "error");
+  notify(error.message,"error");
   return;
  }
 
  await loadReminders();
- notify("Напоминание выполнено");
+ notify("Задача выполнена");
 }
 
-/* -------------------- ИСТОРИЯ КЛИЕНТА -------------------- */
+async function loadLeadReminders(id) {
+ const container = $("leadReminders");
+ if (!container) return;
 
-async function loadLeadActivities(leadId) {
+ const {data,error} = await db.from("reminders")
+  .select("*")
+  .eq("organization_id",org.id)
+  .eq("lead_id",id)
+  .order("due_at",{ascending:true});
+
+ if (error) {
+  container.innerHTML='<div class="empty-state">Не удалось загрузить напоминания.</div>';
+  return;
+ }
+
+ container.innerHTML = data?.length
+  ? data.map(item=>`
+    <div class="reminder-item">
+     <div>
+      <strong>${esc(item.title)}</strong>
+      <div class="lead-info">${dateText(item.due_at)}</div>
+     </div>
+     <span class="pill">${item.completed?"Выполнено":"Ожидает"}</span>
+    </div>
+   `).join("")
+  : '<div class="empty-state">Напоминаний пока нет.</div>';
+}
+
+/* ==================== ИСТОРИЯ КЛИЕНТА ==================== */
+
+async function loadLeadActivities(id) {
  const container = $("leadActivities");
  if (!container) return;
 
- const { data, error } = await db
-  .from("lead_activities")
-  .select("activity_type, description, created_at")
-  .eq("organization_id", org.id)
-  .eq("lead_id", leadId)
-  .order("created_at", { ascending:false });
+ const {data,error} = await db.from("lead_activities")
+  .select("activity_type,description,created_at")
+  .eq("organization_id",org.id)
+  .eq("lead_id",id)
+  .order("created_at",{ascending:false});
 
  if (error) {
-  container.innerHTML = '<div class="empty-state">История пока недоступна.</div>';
+  container.innerHTML='<div class="empty-state">История пока недоступна.</div>';
   return;
  }
 
- if (!data?.length) {
-  container.innerHTML = '<div class="empty-state">История пока пуста.</div>';
-  return;
- }
+ container.innerHTML = data?.length
+  ? data.map(item=>`
+    <div class="activity-item">
+     <div>
+      <strong>${esc(item.description || item.activity_type)}</strong>
+      <div class="lead-info">${dateText(item.created_at)}</div>
+     </div>
+    </div>
+   `).join("")
+  : '<div class="empty-state">История пока пуста.</div>';
+}
 
- container.innerHTML = data.map(item => `
-  <div class="activity-item">
-   <strong>${esc(item.description || item.activity_type)}</strong>
-   <div class="lead-info">${dt(item.created_at)}</div>
+/* ==================== АНАЛИТИКА ==================== */
+
+function renderAnalytics() {
+ const total = leads.length;
+ const lost = leads.filter(x=>x.status==="lost").length;
+ const returned = leads.filter(x=>x.status==="returned").length;
+ const sold = leads.filter(x=>x.status==="sold").length;
+
+ const conversion = total ? Math.round(sold/total*100) : 0;
+ const recovery = lost ? Math.round(returned/lost*100) : 0;
+
+ setText("analyticsTotal",total);
+ setText("analyticsLost",lost);
+ setText("analyticsReturned",returned);
+ setText("analyticsSold",sold);
+ setText("conversionRate",conversion+"%");
+ setText("recoveryRate",recovery+"%");
+
+ const chart = $("analyticsChart");
+ if (!chart) return;
+
+ const values = [
+  {label:"Новые",value:leads.filter(x=>x.status==="new").length},
+  {label:"В работе",value:leads.filter(x=>x.status==="in_progress").length},
+  {label:"Думают",value:leads.filter(x=>x.status==="thinking").length},
+  {label:"Потеряны",value:lost},
+  {label:"Возвращены",value:returned},
+  {label:"Проданы",value:sold}
+ ];
+
+ const max = Math.max(1,...values.map(x=>x.value));
+
+ chart.innerHTML = values.map(item=>`
+  <div class="chart-row">
+   <span>${item.label}</span>
+   <div class="chart-track">
+    <div class="chart-fill" style="width:${item.value/max*100}%"></div>
+   </div>
+   <strong>${item.value}</strong>
   </div>
  `).join("");
 }
 
-/* -------------------- АНАЛИТИКА -------------------- */
-
-function renderAnalytics() {
- const total = leads.length;
- const lost = leads.filter(x => x.status === "lost").length;
- const returned = leads.filter(x => x.status === "returned").length;
- const sold = leads.filter(x => x.status === "sold").length;
-
- const conversion = total ? Math.round((sold / total) * 100) : 0;
- const recovery = lost ? Math.round((returned / lost) * 100) : 0;
-
- setText("analyticsTotal", total);
- setText("analyticsLost", lost);
- setText("analyticsReturned", returned);
- setText("analyticsSold", sold);
- setText("conversionRate", conversion + "%");
- setText("recoveryRate", recovery + "%");
-
- const chart = $("analyticsChart");
- if (chart) {
-  const values = [
-   {label:"Новые",value:leads.filter(x=>x.status==="new").length},
-   {label:"В работе",value:leads.filter(x=>x.status==="in_progress").length},
-   {label:"Думают",value:leads.filter(x=>x.status==="thinking").length},
-   {label:"Потеряны",value:lost},
-   {label:"Возвращены",value:returned},
-   {label:"Проданы",value:sold}
-  ];
-  const max = Math.max(1,...values.map(x=>x.value));
-
-  chart.innerHTML = values.map(item => `
-   <div class="chart-row">
-    <span>${item.label}</span>
-    <div class="chart-track">
-     <div class="chart-fill" style="width:${item.value/max*100}%"></div>
-    </div>
-    <strong>${item.value}</strong>
-   </div>
-  `).join("");
- }
-}
-
-/* -------------------- АВТОМАТИЗАЦИИ -------------------- */
+/* ==================== АВТОМАТИЗАЦИИ ==================== */
 
 function renderAutomationRules() {
  const container = $("automationList");
  if (!container) return;
 
  if (!automationRules.length) {
-  container.innerHTML =
-   '<div class="empty-state">Правил пока нет. Создайте первое правило.</div>';
+  container.innerHTML='<div class="empty-state">Правил пока нет. Создайте первое правило.</div>';
   return;
  }
 
- container.innerHTML = automationRules.map(rule => `
+ container.innerHTML = automationRules.map(rule=>`
   <div class="automation-item">
    <div>
     <strong>${esc(rule.name)}</strong>
     <div class="lead-info">
-     Событие: ${esc(rule.trigger_type)} · Задержка: ${Number(rule.delay_hours)||0} ч.
+     Событие: ${rule.trigger_type==="lead_lost"?"Клиент потерян":"Нет контакта"}
+     · Задержка: ${Number(rule.delay_hours)||0} ч.
     </div>
-    <div class="lead-info">
-     ${rule.enabled ? "Активно" : "Отключено"}
-    </div>
+    <span class="pill">${rule.enabled?"Активно":"Отключено"}</span>
    </div>
-   <button class="btn small" data-rule-edit="${esc(rule.id)}">Изменить</button>
+   <button class="btn small" data-edit-rule="${esc(rule.id)}">Изменить</button>
   </div>
  `).join("");
 
- container.querySelectorAll("[data-rule-edit]").forEach(button => {
-  button.addEventListener("click", () => editAutomation(button.dataset.ruleEdit));
+ container.querySelectorAll("[data-edit-rule]").forEach(button=>{
+  button.onclick=()=>editAutomation(button.dataset.editRule);
  });
 }
 
 function openNewAutomation() {
- $("automationForm")?.reset();
- if ($("ruleId")) $("ruleId").value = "";
- if ($("ruleEnabled")) $("ruleEnabled").checked = true;
- if ($("automationModalTitle")) $("automationModalTitle").textContent = "Новое правило";
- showError("automationError", "");
+ $("automationForm").reset();
+ $("ruleId").value="";
+ $("ruleEnabled").checked=true;
+ $("ruleDelay").value=24;
+ $("automationModalTitle").textContent="Новое правило";
+ showError("automationError","");
  openModal("automationModal");
 }
 
 function editAutomation(id) {
- const rule = automationRules.find(x => x.id === id);
+ const rule = automationRules.find(x=>x.id===id);
  if (!rule) return;
 
- $("ruleId").value = rule.id;
- $("ruleName").value = rule.name || "";
- $("ruleTrigger").value = rule.trigger_type === "lead_lost"
-  ? "status_lost" : rule.trigger_type;
- $("ruleAction").value = rule.action_type || "create_reminder";
- $("ruleDelay").value = rule.delay_hours || 0;
- $("ruleMessage").value = rule.message_template || "";
- $("ruleEnabled").checked = !!rule.enabled;
+ $("ruleId").value=rule.id;
+ $("ruleName").value=rule.name||"";
+ $("ruleTrigger").value=rule.trigger_type||"lead_lost";
+ $("ruleAction").value=rule.action_type||"create_reminder";
+ $("ruleDelay").value=rule.delay_hours||0;
+ $("ruleMessage").value=rule.message_template||"";
+ $("ruleEnabled").checked=!!rule.enabled;
 
- if ($("automationModalTitle")) $("automationModalTitle").textContent = "Изменить правило";
- showError("automationError", "");
+ $("automationModalTitle").textContent="Изменить правило";
+ showError("automationError","");
  openModal("automationModal");
 }
 
 async function saveAutomation(event) {
  event.preventDefault();
 
- const id = $("ruleId")?.value;
- const triggerChoice = $("ruleTrigger")?.value;
- const action = $("ruleAction")?.value;
+ const id=$("ruleId").value;
 
- // Серверная функция process_leadback_automations()
- // поддерживает только lead_lost/no_contact и create_reminder.
- const trigger = triggerChoice === "status_lost"
-  ? "lead_lost"
-  : triggerChoice;
-
- if (!["lead_lost","no_contact"].includes(trigger)) {
-  showError("automationError",
-   "Сейчас сервер поддерживает события «Клиент потерян» и «Нет контакта».");
-  return;
- }
-
- if (action !== "create_reminder") {
-  showError("automationError",
-   "Сейчас сервер поддерживает создание напоминаний.");
-  return;
- }
-
- const payload = {
+ const payload={
   organization_id:org.id,
-  name:$("ruleName")?.value.trim(),
-  trigger_type:trigger,
-  delay_hours:Math.max(0,Number($("ruleDelay")?.value || 0)),
-  action_type:action,
-  message_template:$("ruleMessage")?.value.trim() || null,
-  enabled:$("ruleEnabled")?.checked ?? true
+  name:$("ruleName").value.trim(),
+  trigger_type:$("ruleTrigger").value,
+  action_type:$("ruleAction").value,
+  delay_hours:Math.max(0,Number($("ruleDelay").value||0)),
+  message_template:$("ruleMessage").value.trim()||null,
+  enabled:$("ruleEnabled").checked
  };
 
  if (!payload.name) {
-  showError("automationError", "Укажите название правила.");
+  showError("automationError","Укажите название правила.");
   return;
  }
 
- let result;
-
- if (id) {
-  result = await db
-   .from("automation_rules")
-   .update(payload)
-   .eq("id",id)
-   .eq("organization_id",org.id);
- } else {
-  result = await db
-   .from("automation_rules")
-   .insert(payload);
+ if (!["lead_lost","no_contact"].includes(payload.trigger_type)) {
+  showError("automationError","Выберите поддерживаемое событие.");
+  return;
  }
 
+ if (payload.action_type!=="create_reminder") {
+  showError("automationError","Выберите создание напоминания.");
+  return;
+ }
+
+ const result = id
+  ? await db.from("automation_rules").update(payload)
+    .eq("id",id).eq("organization_id",org.id)
+  : await db.from("automation_rules").insert(payload);
+
  if (result.error) {
-  showError("automationError", result.error.message);
+  showError("automationError",result.error.message);
   return;
  }
 
@@ -1689,128 +1699,178 @@ async function saveAutomation(event) {
  notify("Правило сохранено");
 }
 
-/* -------------------- НАВИГАЦИЯ -------------------- */
+/* ==================== НАВИГАЦИЯ ==================== */
+
+const pageTitles = {
+ dashboard:"Главная",
+ clients:"Все клиенты",
+ lost:"Потерянные заявки",
+ reminders:"Напоминания",
+ analytics:"Аналитика",
+ automations:"Автоматизации",
+ ai:"ИИ-ассистент",
+ integrations:"Интеграции",
+ team:"Команда",
+ settings:"Настройки"
+};
 
 function showPage(page) {
- const pages = [
-  "dashboard","clients","lost","analytics",
-  "automations","ai","integrations","team","billing","settings"
- ];
+ const section = $("page-"+page);
+ if (!section) {
+  console.warn("Раздел не найден:",page);
+  return;
+ }
 
- pages.forEach(name => {
-  const section = $("page-" + name) || $(name);
-  if (section) section.classList.toggle("hidden", name !== page);
+ document.querySelectorAll(".page").forEach(el=>{
+  el.classList.remove("active");
  });
 
- document.querySelectorAll("[data-page]").forEach(item => {
-  item.classList.toggle("active", item.dataset.page === page);
+ section.classList.add("active");
+
+ document.querySelectorAll("[data-page]").forEach(item=>{
+  item.classList.toggle("active",item.dataset.page===page);
  });
 
- const titles = {
-  dashboard:"Главная",
-  clients:"Клиенты",
-  lost:"Потерянные заявки",
-  analytics:"Аналитика",
-  automations:"Автоматизации",
-  ai:"ИИ-ассистент",
-  integrations:"Интеграции",
-  team:"Команда",
-  billing:"Тариф и оплата",
-  settings:"Настройки"
- };
+ setText("pageTitle",pageTitles[page]||"LeadBack");
 
- setText("pageTitle", titles[page] || "LeadBack");
+ $("sidebar").classList.remove("open");
+
+ if (page==="analytics") renderAnalytics();
 }
 
 function initNavigation() {
- document.querySelectorAll("[data-page]").forEach(item => {
-  item.addEventListener("click", () => {
-   showPage(item.dataset.page);
-  });
+ document.querySelectorAll("[data-page]").forEach(item=>{
+  item.addEventListener("click",()=>showPage(item.dataset.page));
+ });
+
+ $("mobileMenuBtn")?.addEventListener("click",()=>{
+  $("sidebar").classList.toggle("open");
  });
 }
 
-/* -------------------- КНОПКИ И СОБЫТИЯ -------------------- */
+/* ==================== НАСТРОЙКИ КОМПАНИИ ==================== */
+
+async function saveSettings(event) {
+ event.preventDefault();
+
+ const payload={
+  name:$("settingCompanyName").value.trim(),
+  market:$("settingMarket").value,
+  currency:$("settingCurrency").value
+ };
+
+ if (!payload.name) {
+  showError("settingsError","Укажите название компании.");
+  return;
+ }
+
+ const {error} = await db.from("organizations")
+  .update(payload)
+  .eq("id",org.id);
+
+ if (error) {
+  showError("settingsError",error.message);
+  return;
+ }
+
+ org={...org,...payload};
+
+ setText("companyName",org.name);
+ setText("companyTag",org.name);
+
+ showError("settingsError","");
+ notify("Настройки сохранены");
+}
+
+/* ==================== СОБЫТИЯ И КНОПКИ ==================== */
 
 function initEvents() {
- $("loginForm")?.addEventListener("submit", login);
- $("logoutBtn")?.addEventListener("click", logout);
+ $("loginForm")?.addEventListener("submit",login);
+ $("logoutBtn")?.addEventListener("click",logout);
 
- $("leadForm")?.addEventListener("submit", saveLead);
- $("deleteLeadBtn")?.addEventListener("click", deleteLead);
+ $("leadForm")?.addEventListener("submit",saveLead);
+ $("deleteLeadBtn")?.addEventListener("click",deleteLead);
 
- $("addBtn")?.addEventListener("click", openNewLead);
- $("addLeadBtn")?.addEventListener("click", openNewLead);
- $("newLeadBtn")?.addEventListener("click", openNewLead);
+ $("topAddLead")?.addEventListener("click",openNewLead);
 
- $("reminderForm")?.addEventListener("submit", createReminder);
- $("addReminder")?.addEventListener("click", () => {
-  $("reminderForm")?.reset();
-  showError("reminderError", "");
+ $("reminderForm")?.addEventListener("submit",createReminder);
+
+ $("addReminder")?.addEventListener("click",()=>{
+  $("reminderForm").reset();
+  showError("reminderError","");
   openModal("reminderModal");
  });
 
- $("quickReminderForm")?.addEventListener("submit", createReminder);
- $("automationForm")?.addEventListener("submit", saveAutomation);
+ $("automationForm")?.addEventListener("submit",saveAutomation);
 
- $("addAutomationBtn")?.addEventListener("click", openNewAutomation);
- $("createAutomationBtn")?.addEventListener("click", openNewAutomation);
+ $("settingsForm")?.addEventListener("submit",saveSettings);
 
- document.querySelectorAll("[data-close]").forEach(button => {
-  button.addEventListener("click", () => closeModal(button.dataset.close));
+ $("leadSearch")?.addEventListener("input",renderLeads);
+ $("statusFilter")?.addEventListener("change",renderLeads);
+
+ document.querySelectorAll("[data-close]").forEach(button=>{
+  button.addEventListener("click",()=>{
+   closeModal(button.dataset.close);
+  });
  });
 
- document.querySelectorAll(".modal-bg").forEach(modal => {
-  modal.addEventListener("click", event => {
-   if (event.target === modal) modal.classList.remove("active");
+ document.querySelectorAll(".modal-bg").forEach(modal=>{
+  modal.addEventListener("click",event=>{
+   if (event.target===modal) modal.classList.remove("active");
   });
  });
 
  initNavigation();
 }
 
-/* -------------------- ЗАПУСК -------------------- */
+/* ==================== ЗАПУСК ПРИЛОЖЕНИЯ ==================== */
+
+function updateDate() {
+ const el=$("todayLabel");
+ if (el) {
+  el.textContent=new Date().toLocaleDateString("ru-RU",{
+   weekday:"long",day:"numeric",month:"long",year:"numeric"
+  });
+ }
+}
 
 initEvents();
+updateDate();
 
 (async function initialize() {
- const { data, error } = await db.auth.getSession();
+ try {
+  const {data,error}=await db.auth.getSession();
+  if (error) throw error;
 
- if (error) {
-  console.error(error);
-  return;
- }
-
- if (data.session?.user) {
-  currentUser = data.session.user;
-  await startApp();
- } else {
-  $("loginScreen")?.classList.remove("hidden");
-  $("app")?.classList.add("hidden");
+  if (data.session?.user) {
+   currentUser=data.session.user;
+   await startApp();
+  } else {
+   $("loginScreen").classList.remove("hidden");
+   $("app").classList.add("hidden");
+  }
+ } catch(error) {
+  console.error("INITIALIZATION ERROR:",error);
+  $("loginScreen").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  showError("loginError","Ошибка запуска: "+error.message);
  }
 })();
 
-db.auth.onAuthStateChange((event, session) => {
- if (event === "SIGNED_OUT") {
-  currentUser = null;
-  org = null;
+db.auth.onAuthStateChange((event,session)=>{
+ if (event==="SIGNED_OUT") {
+  currentUser=null;
+  org=null;
  }
 });
 
-/* -------------------- ПЕРИОДИЧЕСКОЕ ОБНОВЛЕНИЕ -------------------- */
-
-document.addEventListener("visibilitychange", () => {
+document.addEventListener("visibilitychange",()=>{
  if (!document.hidden && currentUser && org) {
   refreshAll();
  }
 });
-
 </script>
 
 </body>
 </html>
 
-
-</main>
-</div>
-</div>
