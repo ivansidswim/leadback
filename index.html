@@ -4,703 +4,2175 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LeadBack — CRM нового поколения</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+<meta name="theme-color" content="#080d19">
+<title>LeadBack — Business OS</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
 :root{
- --bg:#080d19;--surface:#111a2d;--surface2:#17233a;
- --text:#f4f7ff;--muted:#8b9bb8;--blue:#638cff;
- --purple:#a477ff;--green:#4cdbad;--red:#ff7189;
- --border:rgba(151,177,255,.13);
+ --bg:#080d19;
+ --panel:#111a2b;
+ --panel2:#17243a;
+ --line:#283752;
+ --text:#f4f7ff;
+ --muted:#91a1bb;
+ --blue:#6d93ff;
+ --purple:#a27aff;
+ --green:#51dcb0;
+ --red:#ff7189;
+ --yellow:#ffd47d;
 }
+
 *{box-sizing:border-box}
+
 body{
- margin:0;min-height:100vh;color:var(--text);
- background:radial-gradient(ellipse at 12% 0%,#1b3260 0%,transparent 34%),
- radial-gradient(ellipse at 95% 35%,#281747 0%,transparent 33%),var(--bg);
- font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ margin:0;
+ background:
+ radial-gradient(ellipse at 70% -10%,#263d72 0,transparent 35%),
+ var(--bg);
+ color:var(--text);
+ font-family:Inter,Arial,sans-serif;
 }
+
 button,input,textarea,select{font:inherit}
-button{cursor:pointer;border:0;border-radius:12px;padding:12px 17px;font-weight:650;transition:.2s}
-button:hover{transform:translateY(-2px);filter:brightness(1.12)}
-button:disabled{opacity:.55;cursor:wait;transform:none}
-.top{
- position:sticky;top:0;z-index:5;overflow:hidden;
- background:#0b1425dd;border-bottom:1px solid var(--border);
- backdrop-filter:blur(22px);
- padding:17px max(20px,calc((100% - 1120px)/2));
- display:flex;align-items:center;justify-content:space-between;
+
+button{
+ cursor:pointer;
+ border:0;
+ border-radius:11px;
+ padding:11px 15px;
+ font-weight:700;
+ transition:.2s;
 }
-.logo{font-size:25px;font-weight:900;letter-spacing:-1.5px}
+
+button:hover{
+ filter:brightness(1.13);
+ transform:translateY(-1px);
+}
+
+button:disabled{
+ opacity:.5;
+ cursor:wait;
+ transform:none;
+}
+
+.primary{
+ color:white;
+ background:linear-gradient(110deg,#477df5,#8959e9);
+ box-shadow:0 7px 24px #527bff30;
+}
+
+.secondary{
+ background:#263957;
+ color:#dbe7ff;
+ border:1px solid #40577c;
+}
+
+.success{
+ background:#174a3d;
+ color:#8ef0c8;
+}
+
+.danger{
+ background:#542d3e;
+ color:#ffb4c3;
+}
+
+.hidden{display:none!important}
+
+.sidebar{
+ position:fixed;
+ left:0;
+ top:0;
+ bottom:0;
+ width:245px;
+ padding:24px 15px;
+ background:#0b1425ed;
+ border-right:1px solid var(--line);
+ z-index:5;
+ display:flex;
+ flex-direction:column;
+ backdrop-filter:blur(20px);
+}
+
+.logo{
+ font-size:27px;
+ font-weight:900;
+ letter-spacing:-1.6px;
+ padding:5px 12px 30px;
+}
+
 .logo span{
- background:linear-gradient(100deg,#74b7ff,#ae8aff);
- -webkit-background-clip:text;color:transparent;
+ background:linear-gradient(100deg,#74b7ff,#b38aff);
+ color:transparent;
+ background-clip:text;
 }
-.top-orb{
- position:absolute;right:13%;top:-85px;width:175px;height:175px;
+
+.org-label{
+ font-size:10px;
+ color:var(--muted);
+ text-transform:uppercase;
+ letter-spacing:1.5px;
+ padding:0 12px 10px;
+}
+
+.nav{
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+}
+
+.nav button{
+ background:transparent;
+ color:#9eacc5;
+ text-align:left;
+ padding:13px 12px;
+ border:1px solid transparent;
+ display:flex;
+ gap:12px;
+ align-items:center;
+ font-size:13px;
+}
+
+.nav button.active{
+ background:linear-gradient(100deg,#294574,#382d65);
+ color:white;
+ border-color:#789aff35;
+}
+
+.nav button:hover{background:#ffffff0b}
+
+.nav-icon{
+ font-size:17px;
+ width:22px;
+ text-align:center;
+}
+
+.sidebar-bottom{
+ margin-top:auto;
+ border-top:1px solid var(--line);
+ padding-top:15px;
+}
+
+.main{
+ margin-left:245px;
+ padding:28px;
+ max-width:1500px;
+}
+
+.topbar{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:26px;
+ gap:15px;
+}
+
+.topbar h1{
+ font-size:26px;
+ letter-spacing:-1px;
+ margin:0;
+}
+
+.topbar p{
+ font-size:12px;
+ color:var(--muted);
+ margin:7px 0 0;
+}
+
+.user-pill{
+ font-size:12px;
+ color:#c5d5f3;
+ background:#172641;
+ padding:10px 13px;
+ border-radius:30px;
+}
+
+.page{display:none}
+.page.active{display:block}
+
+.hero{
+ padding:27px;
+ border-radius:21px;
+ border:1px solid #819dff36;
+ background:linear-gradient(110deg,#19335b,#2a2456 70%,#43235d);
+ position:relative;
+ overflow:hidden;
+ margin-bottom:22px;
+}
+
+.hero:after{
+ content:"";
+ position:absolute;
+ width:175px;
+ height:175px;
+ right:9%;
+ top:-65px;
  border-radius:50%;
- background:radial-gradient(circle at 30% 25%,#d9e8ff,#7197ff 28%,#6041c5 65%,#211744);
- box-shadow:inset -12px -18px 30px #120d38,0 0 70px #748aff77;
- opacity:.7;pointer-events:none;
+ background:radial-gradient(circle at 30% 25%,#fff,#a9c8ff 18%,#687dff 47%,#6035c1 75%);
+ box-shadow:inset -18px -20px 30px #1c174d,0 0 55px #7890ff80;
  animation:float 7s ease-in-out infinite;
 }
-@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(13px) rotate(8deg)}}
-.wrap{max-width:1120px;margin:35px auto;padding:0 20px}
-.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:26px}
-h1{font-size:32px;letter-spacing:-1.4px;margin:0 0 8px}
-h2{font-size:18px;letter-spacing:-.3px;margin:0 0 18px}
-.sub{color:var(--muted);font-size:13px}
-.primary{color:white;background:linear-gradient(115deg,#3978f6,#8758ee);box-shadow:0 8px 25px #527bff38}
-.secondary{color:#c3d4ff;background:#263a60;border:1px solid #49699e55}
-.danger{background:#542b3d;color:#ffb6c4}
-.success{background:#174b43;color:#86f0c4}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:24px 0}
+
+@keyframes float{
+ 50%{transform:translateY(13px) rotate(8deg)}
+}
+
+.hero h2{
+ margin:0 0 8px;
+ font-size:23px;
+ position:relative;
+ z-index:1;
+}
+
+.hero p{
+ margin:0;
+ color:#c1d0ed;
+ font-size:13px;
+ max-width:65%;
+ position:relative;
+ z-index:1;
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:13px;
+ margin:18px 0;
+}
+
 .stat{
- position:relative;overflow:hidden;
- background:linear-gradient(145deg,#192741,#10192b);
- border:1px solid var(--border);border-radius:19px;
- padding:21px;box-shadow:0 15px 40px #0002;transition:.25s;
+ background:linear-gradient(145deg,#192943,#101a2b);
+ border:1px solid var(--line);
+ border-radius:17px;
+ padding:19px;
+ position:relative;
+ overflow:hidden;
 }
-.stat:hover{transform:translateY(-5px);border-color:#759aff66;box-shadow:0 15px 40px #547aff22}
-.stat:after{
- content:"";position:absolute;width:120px;height:120px;border-radius:50%;
- right:-42px;top:-50px;background:radial-gradient(circle,#688dff66,transparent 70%);
+
+.stat small{
+ color:var(--muted);
+ font-size:12px;
 }
-.stat small{color:#98a8c6;font-size:13px}
-.stat strong{display:block;font-size:32px;margin-top:12px;letter-spacing:-1px}
-.stat-icon{font-size:20px;margin-bottom:13px}
+
+.stat strong{
+ display:block;
+ font-size:29px;
+ margin-top:12px;
+ letter-spacing:-1px;
+}
+
+.stat-icon{
+ font-size:20px;
+ margin-bottom:12px;
+}
+
 .panel{
- background:linear-gradient(145deg,#17243bEE,#101a2dF5);
- border:1px solid var(--border);border-radius:20px;
- padding:22px;margin-bottom:19px;
- box-shadow:0 15px 45px #0002;backdrop-filter:blur(15px);
+ background:linear-gradient(145deg,#16243aee,#101a2df5);
+ border:1px solid var(--line);
+ border-radius:18px;
+ padding:21px;
+ margin-bottom:17px;
 }
-.panel h2{margin-bottom:17px}
+
+.panel h2{
+ font-size:16px;
+ margin:0 0 17px;
+}
+
+.panel-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-bottom:14px;
+}
+
+.panel-head h2{margin:0}
+
+.grid2{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:13px;
+}
+
+.grid3{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:13px;
+}
+
+.field{margin-bottom:14px}
+
+.field label{
+ display:block;
+ font-size:11px;
+ color:#b6c5de;
+ font-weight:700;
+ margin-bottom:7px;
+}
+
+.field input,
+.field select,
+.field textarea,
+.search{
+ width:100%;
+ padding:12px 13px;
+ background:#0b1527;
+ color:white;
+ border:1px solid #344765;
+ border-radius:10px;
+ outline:none;
+}
+
+.field textarea{
+ min-height:85px;
+ resize:vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.search:focus{
+ border-color:var(--blue);
+}
+
+.field select option{background:#101a2d}
+
+.search{max-width:390px}
+
 .lead{
- padding:16px;border:1px solid var(--border);background:#ffffff04;
- border-radius:15px;margin-bottom:10px;display:flex;
- justify-content:space-between;align-items:center;gap:12px;
- cursor:pointer;transition:.22s;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:15px;
+ border:1px solid var(--line);
+ border-radius:13px;
+ background:#ffffff04;
+ margin:8px 0;
+ cursor:pointer;
 }
-.lead:hover{background:#263b6088;border-color:#7ba2ff77;transform:translateX(3px)}
-.lead-name{font-weight:750;font-size:15px;margin-bottom:6px}
-.lead-info{color:#91a1bc;font-size:12px;margin-top:4px}
-.pill{display:inline-block;padding:7px 11px;border-radius:30px;font-size:11px;font-weight:750;background:#263c67;color:#b5ccff;white-space:nowrap}
-.status-lost{background:#542c3c;color:#ffb3c2}
-.status-sold,.status-returned{background:#164a3e;color:#86eac0}
-.status-in_progress{background:#51401f;color:#ffd88a}
-.status-thinking{background:#3d2c61;color:#d4b8ff}
-.empty{text-align:center;padding:32px;color:#8291ad;font-size:14px}
-.field{margin-bottom:15px}
-.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px;color:#b6c3dc}
-.field input,.field textarea,.field select{
- width:100%;padding:13px 14px;border:1px solid #344463;
- border-radius:12px;background:#0c1527;color:white;outline:none;transition:.2s;
+
+.lead:hover{
+ background:#263a5b88;
+ border-color:#7798ff88;
 }
-.field input:focus,.field textarea:focus,.field select:focus{border-color:#7298ff;box-shadow:0 0 0 3px #7298ff20}
-.field select option{background:#111a2e;color:white}
-.field textarea{min-height:85px;resize:vertical}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.lead-name{
+ font-size:14px;
+ font-weight:750;
+ margin-bottom:6px;
+}
+
+.lead-meta{
+ font-size:11px;
+ color:var(--muted);
+ margin-top:4px;
+}
+
+.pill{
+ display:inline-block;
+ padding:7px 10px;
+ border-radius:30px;
+ font-size:10px;
+ font-weight:800;
+ white-space:nowrap;
+ background:#263d67;
+ color:#bcd0ff;
+}
+
+.pill.lost{
+ background:#542d3d;
+ color:#ffb4c3;
+}
+
+.pill.returned,.pill.sold{
+ background:#164a3e;
+ color:#8aefc5;
+}
+
+.pill.thinking{
+ background:#443064;
+ color:#d6bdff;
+}
+
+.pill.in_progress{
+ background:#51401f;
+ color:#ffdc91;
+}
+
+.empty{
+ text-align:center;
+ padding:27px;
+ color:var(--muted);
+ font-size:13px;
+}
+
+.bar{
+ height:8px;
+ border-radius:20px;
+ background:#293853;
+ overflow:hidden;
+}
+
+.bar div{
+ height:100%;
+ border-radius:20px;
+ background:linear-gradient(90deg,#628dff,#a37aff);
+}
+
+.reminder,.event{
+ padding:14px;
+ border:1px solid var(--line);
+ border-radius:12px;
+ margin:9px 0;
+ background:#ffffff05;
+ font-size:12px;
+}
+
+.activity{
+ padding:13px;
+ margin:9px 0;
+ border-left:3px solid var(--blue);
+ background:#ffffff07;
+ border-radius:8px;
+ font-size:12px;
+}
+
+.activity small{
+ display:block;
+ color:var(--muted);
+ margin-top:6px;
+}
+
 .modal-bg{
- position:fixed;inset:0;background:#020611cc;backdrop-filter:blur(12px);
- display:none;align-items:center;justify-content:center;padding:14px;z-index:10;
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:20;
+ background:#020611cc;
+ backdrop-filter:blur(10px);
+ align-items:center;
+ justify-content:center;
+ padding:13px;
 }
+
 .modal{
  background:linear-gradient(145deg,#1a2945,#101a2d);
- border:1px solid #718cc533;box-shadow:0 30px 100px #0009;
- border-radius:22px;padding:24px;width:100%;max-width:580px;
- max-height:92vh;overflow:auto;
+ border:1px solid #617ba344;
+ border-radius:20px;
+ padding:23px;
+ width:100%;
+ max-width:590px;
+ max-height:92vh;
+ overflow:auto;
+ box-shadow:0 30px 100px #0009;
 }
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
-.modal-head h2{margin:0;font-size:21px}
-.close{background:#263653;color:#c5d5f5;padding:9px 13px}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+
+.modal-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:20px;
+}
+
+.modal-head h2{
+ margin:0;
+ font-size:20px;
+}
+
+.close{
+ background:#263653;
+ color:#c5d5f5;
+ padding:8px 12px;
+}
+
+.actions{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-top:14px;
+}
+
 .actions button{flex:1}
+
+.notice{
+ color:var(--red);
+ font-size:12px;
+ margin:10px 0;
+}
+
+.good{color:var(--green)}
+
 .login{
- max-width:420px;margin:75px auto;padding:30px;
- background:linear-gradient(145deg,#192640,#101a2d);
- border-radius:23px;border:1px solid var(--border);
- box-shadow:0 25px 80px #0005;
+ max-width:410px;
+ margin:90px auto;
+ background:#14213a;
+ border:1px solid var(--line);
+ border-radius:20px;
+ padding:28px;
 }
-.login h1{font-size:29px}
-.notice{color:#ff879b;font-size:13px;margin:10px 0}
-.reminder{padding:15px;border-radius:13px;background:#ffffff08;border:1px solid var(--border);margin:9px 0;font-size:13px;color:#dce7ff}
-.activity{padding:14px;border-left:3px solid #8199ff;background:#ffffff08;border-radius:9px;margin:10px 0}
-.activity strong{font-size:13px}
-.activity small{display:block;color:#8796b3;margin-top:6px}
-.hidden{display:none!important}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.hero{
- position:relative;overflow:hidden;padding:28px;border-radius:22px;
- background:linear-gradient(110deg,#182e54,#28204f 65%,#34205b);
- border:1px solid #91aaff33;margin-bottom:22px;
+
+.login h1{font-size:28px}
+
+.sub{
+ font-size:12px;
+ color:var(--muted);
 }
-.hero:after{
- content:"";position:absolute;width:170px;height:170px;border-radius:50%;
- right:8%;top:-65px;
- background:radial-gradient(circle at 30% 25%,#fff,#9ec6ff 20%,#657dff 48%,#6035c2 75%);
- box-shadow:inset -15px -18px 30px #221453,0 0 55px #7b88ff88;
- animation:float 6s ease-in-out infinite;
+
+.ai-card{
+ background:linear-gradient(120deg,#24355d,#30244d);
+ border:1px solid #8b8dff45;
+ padding:20px;
+ border-radius:16px;
 }
-.hero h2{font-size:23px;margin:0 0 8px;position:relative;z-index:1}
-.hero p{color:#bac9eb;font-size:13px;margin:0;position:relative;z-index:1}
-.hero-content{position:relative;z-index:1;max-width:65%}
-::-webkit-scrollbar{width:7px}
-::-webkit-scrollbar-thumb{background:#354a70;border-radius:20px}
-@media(max-width:650px){
- .stats{grid-template-columns:repeat(2,1fr);gap:9px}
- .stat{padding:15px}.stat strong{font-size:25px}
- .wrap{margin:22px auto;padding:0 13px}
+
+.ai-card h3{
+ margin:0 0 9px;
+ font-size:15px;
+}
+
+.ai-card p{
+ color:#c3d0ed;
+ font-size:12px;
+ line-height:1.7;
+}
+
+.table{
+ width:100%;
+ border-collapse:collapse;
+ font-size:12px;
+}
+
+.table th,.table td{
+ text-align:left;
+ padding:12px;
+ border-bottom:1px solid var(--line);
+}
+
+.table th{
+ color:var(--muted);
+ font-weight:600;
+}
+
+@media(max-width:850px){
+ .sidebar{
+  width:70px;
+  padding:18px 8px;
+ }
+ .logo{
+  font-size:19px;
+  padding:5px 6px 25px;
+ }
+ .org-label{display:none}
+ .nav button{
+  justify-content:center;
+  padding:13px 5px;
+ }
+ .nav button .nav-text{display:none}
+ .sidebar-bottom .nav-text{display:none}
+ .main{
+  margin-left:70px;
+  padding:20px 15px;
+ }
+ .stats{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:560px){
+ .main{padding:17px 11px}
+ .topbar h1{font-size:21px}
+ .user-pill{display:none}
+ .grid2,.grid3{grid-template-columns:1fr}
+ .hero{padding:21px}
+ .hero:after{
+  right:-75px;
+  opacity:.65;
+ }
+ .hero p{max-width:85%}
  .lead{align-items:flex-start}
- .grid2{grid-template-columns:1fr}
- .top{padding:17px}
- .modal{padding:18px}
- h1{font-size:27px}
- .hero{padding:22px}
- .hero:after{right:-55px;opacity:.65}
- .hero-content{max-width:78%}
+ .panel{padding:15px}
+ .table{font-size:10px}
+ .table th,.table td{padding:8px 5px}
 }
 </style>
 </head>
+
 <body>
 
-<header class="top">
- <div class="logo">Lead<span>Back</span></div>
- <div class="top-orb"></div>
- <button id="logoutBtn" class="secondary hidden">Выйти</button>
-</header>
-
+<!-- ЭКРАН ВХОДА -->
 <section id="loginScreen" class="login">
- <h1>Добро пожаловать</h1>
- <p class="sub">Войдите в свою CRM-систему</p>
+ <div class="logo">Lead<span>Back</span></div>
+ <h1>Вход в систему</h1>
+ <p class="sub">Единое пространство управления клиентами</p>
+
  <form id="loginForm">
-  <div class="field"><label>Email</label><input id="email" type="email" required placeholder="Ваш email"></div>
-  <div class="field"><label>Пароль</label><input id="password" type="password" required placeholder="Ваш пароль"></div>
-  <button class="primary" style="width:100%">Войти в LeadBack</button>
+  <div class="field">
+   <label>Email</label>
+   <input id="email" type="email" required placeholder="Ваш email">
+  </div>
+
+  <div class="field">
+   <label>Пароль</label>
+   <input id="password" type="password" required placeholder="Ваш пароль">
+  </div>
+
+  <button class="primary" style="width:100%">
+   Войти в LeadBack
+  </button>
+
   <div id="loginError" class="notice"></div>
  </form>
 </section>
 
-<main id="app" class="wrap hidden">
- <div class="heading">
-  <div><h1>Рабочее пространство</h1><div class="sub" id="companyName">LeadBack CRM</div></div>
-  <button class="primary" id="addBtn">＋ Новая заявка</button>
- </div>
+<!-- ПРИЛОЖЕНИЕ -->
+<div id="app" class="hidden">
 
- <section class="hero">
-  <div class="hero-content">
-   <h2>Каждый клиент — возможность.</h2>
-   <p>Возвращайте потерянные заявки и превращайте упущенные сделки в продажи.</p>
+ <aside class="sidebar">
+
+  <div class="logo">Lead<span>Back</span></div>
+
+  <div class="org-label">Рабочее пространство</div>
+
+  <nav class="nav" id="navigation">
+
+   <button class="active" data-page="dashboard">
+    <span class="nav-icon">⌂</span>
+    <span class="nav-text">Главная</span>
+   </button>
+
+   <button data-page="clients">
+    <span class="nav-icon">◈</span>
+    <span class="nav-text">Все клиенты</span>
+   </button>
+
+   <button data-page="lost">
+    <span class="nav-icon">↘</span>
+    <span class="nav-text">Потерянные</span>
+   </button>
+
+   <button data-page="analytics">
+    <span class="nav-icon">▥</span>
+    <span class="nav-text">Аналитика</span>
+   </button>
+
+   <button data-page="automations">
+    <span class="nav-icon">⟳</span>
+    <span class="nav-text">Автоматизации</span>
+   </button>
+
+   <button data-page="ai">
+    <span class="nav-icon">✧</span>
+    <span class="nav-text">ИИ-помощник</span>
+   </button>
+
+   <button data-page="integrations">
+    <span class="nav-icon">⌘</span>
+    <span class="nav-text">Интеграции</span>
+   </button>
+
+   <button data-page="team">
+    <span class="nav-icon">♙</span>
+    <span class="nav-text">Команда</span>
+   </button>
+
+   <button data-page="billing">
+    <span class="nav-icon">◇</span>
+    <span class="nav-text">Тариф</span>
+   </button>
+
+   <button data-page="settings">
+    <span class="nav-icon">⚙</span>
+    <span class="nav-text">Настройки</span>
+   </button>
+
+  </nav>
+
+  <div class="sidebar-bottom">
+   <nav class="nav">
+    <button id="logoutBtn">
+     <span class="nav-icon">⇥</span>
+     <span class="nav-text">Выйти из аккаунта</span>
+    </button>
+   </nav>
   </div>
- </section>
 
- <div class="stats">
-  <div class="stat"><div class="stat-icon">◈</div><small>Всего заявок</small><strong id="totalCount">0</strong></div>
-  <div class="stat"><div class="stat-icon">✦</div><small>Новые</small><strong id="newCount">0</strong></div>
-  <div class="stat"><div class="stat-icon">↘</div><small>Потерянные</small><strong id="lostCount">0</strong></div>
-  <div class="stat"><div class="stat-icon">↗</div><small>Возвращённые</small><strong id="returnedCount">0</strong></div>
- </div>
+ </aside>
 
- <section class="panel">
-  <h2>◷ Сегодня нужно связаться</h2>
-  <div id="todayReminders"><div class="empty">Загрузка...</div></div>
- </section>
+ <main class="main">
 
- <section class="panel">
-  <div class="section-title">
-   <h2>↘ Потерянные клиенты</h2>
-   <span class="pill status-lost" id="lostSectionCount">0 клиентов</span>
-  </div>
-  <div id="lostLeadsList"><div class="empty">Загрузка...</div></div>
- </section>
-
- <section class="panel">
-  <h2>Все заявки</h2>
-  <div id="leadsList"><div class="empty">Загрузка заявок...</div></div>
- </section>
-</main>
-
-<!-- Добавление заявки -->
-<div class="modal-bg" id="addModal">
- <div class="modal">
-  <div class="modal-head"><h2>Новая заявка</h2><button class="close" data-close="addModal">✕</button></div>
-  <form id="addLeadForm">
-   <div class="field"><label>Имя клиента</label><input id="newName" required placeholder="Имя"></div>
-   <div class="grid2">
-    <div class="field"><label>Телефон</label><input id="newPhone" placeholder="+7..."></div>
-    <div class="field"><label>Email</label><input id="newEmail" type="email" placeholder="Email"></div>
+  <header class="topbar">
+   <div>
+    <h1 id="pageTitle">Главная</h1>
+    <p id="companyName">LeadBack Business OS</p>
    </div>
-   <div class="field"><label>Источник заявки</label>
-    <select id="newSource">
-     <option value="site">Сайт</option><option value="telegram">Telegram</option>
-     <option value="phone">Телефон</option><option value="manual">Вручную</option><option value="other">Другое</option>
+   <div class="user-pill" id="userEmail">Аккаунт</div>
+  </header>
+
+  <!-- ГЛАВНАЯ -->
+  <section class="page active" id="page-dashboard">
+
+   <div class="hero">
+    <h2>Больше клиентов. Меньше потерь.</h2>
+    <p>
+     Управляйте заявками, возвращайте клиентов и контролируйте продажи
+     в одном пространстве.
+    </p>
+   </div>
+
+   <div class="stats">
+
+    <div class="stat">
+     <div class="stat-icon">◈</div>
+     <small>Всего заявок</small>
+     <strong id="statTotal">0</strong>
+    </div>
+
+    <div class="stat">
+     <div class="stat-icon">✦</div>
+     <small>Новые</small>
+     <strong id="statNew">0</strong>
+    </div>
+
+    <div class="stat">
+     <div class="stat-icon">↘</div>
+     <small>Потерянные</small>
+     <strong id="statLost">0</strong>
+    </div>
+
+    <div class="stat">
+     <div class="stat-icon">↗</div>
+     <small>Возвращённые</small>
+     <strong id="statReturned">0</strong>
+    </div>
+
+   </div>
+
+   <div class="panel">
+    <div class="panel-head">
+     <h2>Сегодня нужно связаться</h2>
+     <button class="secondary" onclick="refreshAll()">Обновить</button>
+    </div>
+    <div id="dashboardReminders">
+     <div class="empty">Загрузка...</div>
+    </div>
+   </div>
+
+   <div class="panel">
+    <div class="panel-head">
+     <h2>Последние заявки</h2>
+     <button class="secondary" onclick="navigate('clients')">Все клиенты</button>
+    </div>
+    <div id="recentLeads"></div>
+   </div>
+
+  </section>
+
+  <!-- КЛИЕНТЫ -->
+  <section class="page" id="page-clients">
+   <div class="panel">
+    <div class="panel-head">
+     <h2>Клиентская база</h2>
+     <button class="primary" onclick="openAdd()">＋ Добавить клиента</button>
+    </div>
+
+    <input
+     class="search"
+     id="clientSearch"
+     placeholder="Поиск по имени, телефону или email..."
+    >
+
+    <div id="clientsList" style="margin-top:14px"></div>
+   </div>
+  </section>
+
+  <!-- ПОТЕРЯННЫЕ -->
+  <section class="page" id="page-lost">
+   <div class="panel">
+    <div class="panel-head">
+     <h2>Потерянные клиенты</h2>
+     <span class="pill lost" id="lostTotal">0</span>
+    </div>
+
+    <p class="sub">
+     Клиенты, которым можно предложить повторное сотрудничество.
+    </p>
+
+    <div id="lostList"></div>
+   </div>
+  </section>
+
+  <!-- АНАЛИТИКА -->
+  <section class="page" id="page-analytics">
+
+   <div class="stats">
+
+    <div class="stat">
+     <small>Потерянные</small>
+     <strong id="aLost">0</strong>
+    </div>
+
+    <div class="stat">
+     <small>Возвращённые</small>
+     <strong id="aReturned">0</strong>
+    </div>
+
+    <div class="stat">
+     <small>Процент возврата</small>
+     <strong id="aRate">0%</strong>
+    </div>
+
+    <div class="stat">
+     <small>Сумма возвращённых заявок</small>
+     <strong id="aRevenue">0 ₽</strong>
+    </div>
+
+   </div>
+
+   <div class="panel">
+    <h2>Причины потери клиентов</h2>
+    <div id="reasonChart"></div>
+   </div>
+
+   <div class="panel">
+    <h2>Статистика по статусам</h2>
+    <div id="statusChart"></div>
+   </div>
+
+   <p class="sub">
+    Денежные показатели основаны на примерной стоимости заявок,
+    а не на подтверждённых оплатах.
+   </p>
+
+  </section>
+
+  <!-- АВТОМАТИЗАЦИИ -->
+  <section class="page" id="page-automations">
+   <div class="panel">
+    <div class="panel-head">
+     <h2>Правила автоматизации</h2>
+     <button class="primary" onclick="openAutomation()">＋ Новое правило</button>
+    </div>
+
+    <p class="sub">
+     Правила сохраняются в базе. Для фактического запуска сценариев
+     нужен серверный обработчик.
+    </p>
+
+    <div id="automationList"></div>
+   </div>
+  </section>
+
+  <!-- ИИ -->
+  <section class="page" id="page-ai">
+
+   <div class="ai-card">
+    <h3>✧ LeadBack Intelligence</h3>
+    <p>
+     Помощник анализирует данные клиентской базы и выделяет заявки,
+     которым может требоваться внимание. Это локальные рекомендации
+     на основе правил, а не подключённая генеративная ИИ-модель.
+    </p>
+   </div>
+
+   <div class="panel" style="margin-top:17px">
+    <div class="panel-head">
+     <h2>Рекомендации по клиентам</h2>
+     <button class="secondary" onclick="renderAI()">Обновить анализ</button>
+    </div>
+    <div id="aiRecommendations"></div>
+   </div>
+
+  </section>
+
+  <!-- ИНТЕГРАЦИИ -->
+  <section class="page" id="page-integrations">
+
+   <div class="panel">
+    <h2>Подключённые интеграции</h2>
+    <p class="sub">
+     Наличие записи в базе ещё не означает, что внешний сервис уже подключён.
+    </p>
+    <div id="integrationList"></div>
+   </div>
+
+   <div class="grid2">
+
+    <div class="panel">
+     <h2>Telegram</h2>
+     <p class="sub">
+      Приём заявок и уведомления через Telegram-бота.
+     </p>
+     <span class="pill">Требуется подключение</span>
+    </div>
+
+    <div class="panel">
+     <h2>Сайт / API</h2>
+     <p class="sub">
+      Приём заявок с сайта через защищённый серверный endpoint.
+     </p>
+     <span class="pill">Требуется подключение</span>
+    </div>
+
+   </div>
+  </section>
+
+  <!-- КОМАНДА -->
+  <section class="page" id="page-team">
+   <div class="panel">
+    <div class="panel-head">
+     <h2>Сотрудники компании</h2>
+     <span class="pill">Участники</span>
+    </div>
+
+    <div id="teamList"></div>
+
+    <p class="sub">
+     Приглашения и управление ролями подключаются через защищённую серверную функцию.
+    </p>
+   </div>
+  </section>
+
+  <!-- ТАРИФ -->
+  <section class="page" id="page-billing">
+   <div class="panel">
+    <h2>Тариф компании</h2>
+
+    <div class="hero" style="margin-top:15px">
+     <h2 id="planName">FREE</h2>
+     <p id="planStatus">Текущий статус подписки</p>
+    </div>
+
+    <div class="grid3">
+
+     <div class="stat">
+      <small>Клиенты</small>
+      <strong id="billingLeads">0</strong>
+     </div>
+
+     <div class="stat">
+      <small>Сотрудники</small>
+      <strong id="billingMembers">0</strong>
+     </div>
+
+     <div class="stat">
+      <small>Автоматизации</small>
+      <strong id="billingRules">0</strong>
+     </div>
+
+    </div>
+
+    <p class="sub">
+     Оплата, продление и изменение тарифа пока не подключены.
+    </p>
+   </div>
+  </section>
+
+  <!-- НАСТРОЙКИ -->
+  <section class="page" id="page-settings">
+   <div class="panel">
+    <h2>Настройки компании</h2>
+
+    <form id="settingsForm">
+
+     <div class="field">
+      <label>Название компании</label>
+      <input id="settingCompany" disabled>
+     </div>
+
+     <div class="grid2">
+
+      <div class="field">
+       <label>Язык</label>
+       <select id="settingLanguage">
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+       </select>
+      </div>
+
+      <div class="field">
+       <label>Валюта</label>
+       <select id="settingCurrency">
+        <option value="RUB">RUB ₽</option>
+        <option value="EUR">EUR €</option>
+        <option value="USD">USD $</option>
+       </select>
+      </div>
+
+     </div>
+
+     <div class="field">
+      <label>Часовой пояс</label>
+      <input id="settingTimezone" placeholder="Europe/Moscow">
+     </div>
+
+     <div class="field">
+      <label>Описание компании</label>
+      <textarea id="settingDescription"></textarea>
+     </div>
+
+     <button class="primary">Сохранить настройки</button>
+
+     <div id="settingsMessage" class="notice"></div>
+
+    </form>
+   </div>
+  </section>
+
+ </main>
+</div>
+
+
+<!-- КАРТОЧКА КЛИЕНТА -->
+<div class="modal-bg" id="leadModal">
+ <div class="modal">
+  <div class="modal-head">
+   <h2 id="leadModalTitle">Новая заявка</h2>
+   <button class="close" onclick="closeModal('leadModal')">✕</button>
+  </div>
+
+  <form id="leadForm">
+   <div class="field">
+    <label>Имя клиента</label>
+    <input id="fName" required>
+   </div>
+
+   <div class="grid2">
+    <div class="field">
+     <label>Телефон</label>
+     <input id="fPhone">
+    </div>
+    <div class="field">
+     <label>Email</label>
+     <input id="fEmail" type="email">
+    </div>
+   </div>
+
+   <div class="grid2">
+    <div class="field">
+     <label>Источник</label>
+     <select id="fSource">
+      <option value="site">Сайт</option>
+      <option value="telegram">Telegram</option>
+      <option value="phone">Телефон</option>
+      <option value="manual">Вручную</option>
+      <option value="other">Другое</option>
+     </select>
+    </div>
+    <div class="field">
+     <label>Статус</label>
+     <select id="fStatus">
+      <option value="new">Новая</option>
+      <option value="in_progress">В работе</option>
+      <option value="thinking">Думает</option>
+      <option value="lost">Потерянная</option>
+      <option value="returned">Возвращённая</option>
+      <option value="sold">Продана</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="field">
+    <label>Причина потери</label>
+    <select id="fReason">
+     <option value="">Не указана</option>
+     <option>Дорого</option>
+     <option>Выбрал конкурента</option>
+     <option>Перестал отвечать</option>
+     <option>Передумал</option>
+     <option>Не устроили условия</option>
+     <option>Не удалось связаться</option>
+     <option>Другое</option>
     </select>
    </div>
-   <div class="field"><label>Описание</label><textarea id="newDescription" placeholder="Что интересует клиента?"></textarea></div>
-   <div class="field"><label>Примерная стоимость, ₽</label><input id="newValue" type="number" min="0" placeholder="0"></div>
-   <button class="primary" style="width:100%">Сохранить заявку</button>
-   <div id="addError" class="notice"></div>
+
+   <div class="field">
+    <label>Описание</label>
+    <textarea id="fDescription"></textarea>
+   </div>
+
+   <div class="grid2">
+    <div class="field">
+     <label>Примерная стоимость</label>
+     <input id="fValue" type="number" min="0">
+    </div>
+    <div class="field">
+     <label>Следующий контакт</label>
+     <input id="fNext" type="datetime-local">
+    </div>
+   </div>
+
+   <div class="field">
+    <label>Заметки</label>
+    <textarea id="fNotes"></textarea>
+   </div>
+
+   <button class="primary" style="width:100%">Сохранить клиента</button>
+   <div id="leadError" class="notice"></div>
   </form>
+
+  <div id="leadExtra" class="hidden">
+   <div class="panel" style="margin-top:18px">
+    <h2>Быстрое напоминание</h2>
+    <form id="quickReminderForm">
+     <div class="field">
+      <label>Задача</label>
+      <input id="qTitle" required placeholder="Позвонить клиенту">
+     </div>
+     <div class="field">
+      <label>Дата и время</label>
+      <input id="qDate" type="datetime-local" required>
+     </div>
+     <button class="secondary" style="width:100%">Создать напоминание</button>
+     <div id="qError" class="notice"></div>
+    </form>
+    <div id="leadReminders"></div>
+   </div>
+
+   <div class="panel">
+    <h2>История действий</h2>
+    <div id="leadActivities"></div>
+   </div>
+
+   <div class="actions">
+    <button class="success" id="returnBtn" type="button">↩ Вернуть клиента</button>
+    <button class="danger" id="deleteBtn" type="button">Удалить</button>
+   </div>
+  </div>
  </div>
 </div>
 
-<!-- Карточка клиента -->
-<div class="modal-bg" id="detailModal">
+<!-- АВТОМАТИЗАЦИЯ -->
+<div class="modal-bg" id="automationModal">
  <div class="modal">
-  <div class="modal-head"><h2>Карточка клиента</h2><button class="close" data-close="detailModal">✕</button></div>
+  <div class="modal-head">
+   <h2>Правило автоматизации</h2>
+   <button class="close" onclick="closeModal('automationModal')">✕</button>
+  </div>
 
-  <form id="detailForm">
-   <div class="field"><label>Имя клиента</label><input id="editName" required></div>
-   <div class="grid2">
-    <div class="field"><label>Телефон</label><input id="editPhone"></div>
-    <div class="field"><label>Email</label><input id="editEmail" type="email"></div>
+  <form id="automationForm">
+   <div class="field">
+    <label>Название</label>
+    <input id="ruleName" required placeholder="Например, повторный контакт">
    </div>
-   <div class="field"><label>Статус заявки</label>
-    <select id="editStatus">
-     <option value="new">Новая</option><option value="in_progress">В работе</option>
-     <option value="thinking">Думает</option><option value="lost">Потерянная</option>
-     <option value="sold">Продана</option><option value="returned">Возвращённая</option>
+
+   <div class="field">
+    <label>Событие запуска</label>
+    <select id="ruleTrigger">
+     <option value="lead_lost">Клиент потерян</option>
+     <option value="no_contact">Давно не было контакта</option>
+     <option value="reminder_due">Наступило время напоминания</option>
     </select>
    </div>
-   <div class="field" id="lostReasonField">
-    <label>Причина потери клиента</label>
-    <select id="editLostReason">
-     <option value="">Не указана</option>
-     <option value="Дорого">Дорого</option>
-     <option value="Выбрал конкурента">Выбрал конкурента</option>
-     <option value="Перестал отвечать">Перестал отвечать</option>
-     <option value="Передумал">Передумал</option>
-     <option value="Не устроили условия">Не устроили условия</option>
-     <option value="Не удалось связаться">Не удалось связаться</option>
-     <option value="Другое">Другое</option>
+
+   <div class="field">
+    <label>Задержка, часов</label>
+    <input id="ruleDelay" type="number" min="0" value="24" required>
+   </div>
+
+   <div class="field">
+    <label>Действие</label>
+    <select id="ruleAction">
+     <option value="create_reminder">Создать напоминание</option>
+     <option value="notify">Уведомление</option>
+     <option value="prepare_message">Подготовить сообщение</option>
     </select>
    </div>
-   <div class="field"><label>Описание</label><textarea id="editDescription"></textarea></div>
-   <div class="field"><label>Заметки</label><textarea id="editNotes" placeholder="История общения, договорённости..."></textarea></div>
-   <div class="field"><label>Следующий контакт</label><input id="editNextContact" type="datetime-local"></div>
-   <button class="primary" style="width:100%">Сохранить изменения</button>
-   <div id="editError" class="notice"></div>
+
+   <div class="field">
+    <label>Шаблон сообщения</label>
+    <textarea id="ruleMessage" placeholder="Здравствуйте! Хотели уточнить..."></textarea>
+   </div>
+
+   <label style="font-size:12px">
+    <input type="checkbox" id="ruleEnabled">
+    Включить правило
+   </label>
+
+   <button class="primary" style="width:100%;margin-top:18px">Сохранить правило</button>
+   <div id="ruleError" class="notice"></div>
   </form>
-
-  <button id="returnLeadBtn" class="success hidden" type="button" style="width:100%;margin-top:12px">↩ Вернуть клиента</button>
-
-  <div class="panel" style="margin-top:20px;padding:15px">
-   <h2>Напоминание</h2>
-   <form id="reminderForm">
-    <div class="field"><label>Что нужно сделать?</label><input id="reminderTitle" required placeholder="Например, позвонить клиенту"></div>
-    <div class="field"><label>Дата и время</label><input id="reminderDate" type="datetime-local" required></div>
-    <button class="secondary" style="width:100%">Создать напоминание</button>
-    <div id="reminderError" class="notice"></div>
-   </form>
-   <h2 style="margin-top:20px">Напоминания клиента</h2>
-   <div id="reminderList"><div class="sub">Загрузка...</div></div>
-  </div>
-
-  <div class="panel" style="margin-top:20px;padding:15px">
-   <h2>История взаимодействия</h2>
-   <div id="activityList"><div class="sub">Загрузка истории...</div></div>
-  </div>
-
-  <div class="actions"><button class="danger" id="deleteLeadBtn" type="button">Удалить заявку</button></div>
  </div>
 </div>
 
 <script>
-const SUPABASE_URL="https://mvomdcqfcqtvcbqtstau.supabase.co";
-const SUPABASE_KEY="sb_publishable_0ivKSb_PEj3vPfw_Cs_BcA_rZICD0SV";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+/* SUPABASE */
 
-let currentUser=null,currentOrg=null,leads=[],selectedLead=null;
-const $=id=>document.getElementById(id);
+const SUPABASE_URL = "https://mvomdcqfcqtvcbqtstau.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0ivKSb_PEj3vPfw_Cs_BcA_rZICD0SV";
 
-const statusNames={
- new:"Новая",in_progress:"В работе",thinking:"Думает",
- lost:"Потерянная",sold:"Продана",returned:"Возвращённая"
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let user = null;
+let org = null;
+let leads = [];
+let members = [];
+let rules = [];
+let integrations = [];
+let subscription = null;
+let selectedLead = null;
+let editingRule = null;
+
+const $ = id => document.getElementById(id);
+
+const statusNames = {
+ new: "Новая",
+ in_progress: "В работе",
+ thinking: "Думает",
+ lost: "Потерянная",
+ returned: "Возвращённая",
+ sold: "Продана"
 };
 
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,char=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+const pageNames = {
+ dashboard: "Главная",
+ clients: "Все клиенты",
+ lost: "Потерянные клиенты",
+ analytics: "Аналитика",
+ automations: "Автоматизации",
+ ai: "ИИ-помощник",
+ integrations: "Интеграции",
+ team: "Команда",
+ billing: "Тариф",
+ settings: "Настройки"
+};
+
+/* ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ */
+
+function esc(value) {
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#039;"
  }[char]));
 }
-function showModal(id){$(id).style.display="flex"}
-function closeModal(id){$(id).style.display="none"}
-function localDateTime(value){
- if(!value)return "";
- const date=new Date(value);
- return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+
+function money(value) {
+ const currency = org?.currency || "RUB";
+ return Number(value || 0).toLocaleString("ru-RU") + " " +
+  ({ EUR: "€", USD: "$", RUB: "₽" }[currency] || currency);
 }
 
-document.querySelectorAll("[data-close]").forEach(button=>{
- button.addEventListener("click",()=>closeModal(button.dataset.close));
+function dt(value) {
+ return value ? new Date(value).toLocaleString("ru-RU") : "—";
+}
+
+function localInput(value) {
+ if (!value) return "";
+ const date = new Date(value);
+ return new Date(date - date.getTimezoneOffset() * 60000)
+  .toISOString().slice(0, 16);
+}
+
+function openModal(id) {
+ $(id).style.display = "flex";
+}
+
+function closeModal(id) {
+ $(id).style.display = "none";
+}
+
+/* НАВИГАЦИЯ */
+
+function navigate(page) {
+ document.querySelectorAll(".page").forEach(element => {
+  element.classList.remove("active");
+ });
+
+ document.querySelectorAll("#navigation button").forEach(button => {
+  button.classList.toggle("active", button.dataset.page === page);
+ });
+
+ $("page-" + page).classList.add("active");
+ $("pageTitle").textContent = pageNames[page] || page;
+
+ if (page === "ai") renderAI();
+ if (page === "analytics") renderAnalytics();
+}
+
+$("navigation").addEventListener("click", event => {
+ const button = event.target.closest("[data-page]");
+ if (button) navigate(button.dataset.page);
 });
-document.querySelectorAll(".modal-bg").forEach(bg=>{
- bg.addEventListener("click",e=>{if(e.target===bg)bg.style.display="none"});
-});
 
-async function loadCompany(){
- const {data:membership,error}=await db.from("memberships")
-  .select("organization_id,role").eq("user_id",currentUser.id).maybeSingle();
- if(error)throw error;
- if(!membership)throw new Error("Для аккаунта не найдена компания.");
+/* ЗАГРУЗКА КОМПАНИИ */
 
- const {data:org,error:orgError}=await db.from("organizations")
-  .select("*").eq("id",membership.organization_id).single();
- if(orgError)throw orgError;
- currentOrg=org;
- $("companyName").textContent=org.name;
+async function loadOrg() {
+ const { data: membership, error } = await db
+  .from("memberships")
+  .select("organization_id,role")
+  .eq("user_id", user.id)
+  .limit(1)
+  .maybeSingle();
+
+ if (error) throw error;
+ if (!membership) throw new Error("Для аккаунта не найдена компания.");
+
+ const { data: organization, error: organizationError } = await db
+  .from("organizations")
+  .select("*")
+  .eq("id", membership.organization_id)
+  .single();
+
+ if (organizationError) throw organizationError;
+
+ org = organization;
+ $("companyName").textContent = organization.name;
+ $("userEmail").textContent = user.email || "Аккаунт";
 }
 
-async function loadLeads(){
- const {data,error}=await db.from("leads").select("*")
-  .eq("organization_id",currentOrg.id).order("created_at",{ascending:false});
- if(error)throw error;
- leads=data||[];
- renderLeads();
- renderLostLeads();
+/* ЗАГРУЗКА ДАННЫХ */
+
+async function loadLeads() {
+ const { data, error } = await db
+  .from("leads")
+  .select("*")
+  .eq("organization_id", org.id)
+  .order("created_at", { ascending: false });
+
+ if (error) throw error;
+
+ leads = data || [];
+ renderAll();
 }
 
-function renderStats(){
- $("totalCount").textContent=leads.length;
- $("newCount").textContent=leads.filter(x=>x.status==="new").length;
- $("lostCount").textContent=leads.filter(x=>x.status==="lost").length;
- $("returnedCount").textContent=leads.filter(x=>x.status==="returned").length;
+async function loadRules() {
+ const { data, error } = await db
+  .from("automation_rules")
+  .select("*")
+  .eq("organization_id", org.id)
+  .order("created_at", { ascending: false });
+
+ if (error) throw error;
+
+ rules = data || [];
+ renderRules();
 }
 
-function leadHTML(lead){
+async function loadIntegrations() {
+ const { data, error } = await db
+  .from("integrations")
+  .select("*")
+  .eq("organization_id", org.id);
+
+ if (error) throw error;
+
+ integrations = data || [];
+ renderIntegrations();
+}
+
+async function loadMembers() {
+ const { data, error } = await db
+  .from("memberships")
+  .select("user_id,role,created_at")
+  .eq("organization_id", org.id);
+
+ if (error) throw error;
+
+ members = data || [];
+ renderTeam();
+}
+
+async function loadSubscription() {
+ const { data, error } = await db
+  .from("organization_subscriptions")
+  .select("*")
+  .eq("organization_id", org.id)
+  .maybeSingle();
+
+ if (error) throw error;
+
+ subscription = data;
+ renderBilling();
+}
+
+async function loadSettings() {
+ const { data, error } = await db
+  .from("organization_settings")
+  .select("*")
+  .eq("organization_id", org.id)
+  .maybeSingle();
+
+ if (error) throw error;
+
+ $("settingCompany").value = org.name || "";
+ $("settingLanguage").value = data?.language || org.language || "ru";
+ $("settingCurrency").value = data?.currency || org.currency || "RUB";
+ $("settingTimezone").value = data?.timezone || "Europe/Moscow";
+ $("settingDescription").value = data?.company_description || "";
+}
+
+/* ОБНОВЛЕНИЕ */
+
+async function refreshAll() {
+ try {
+  await Promise.all([
+   loadLeads(),
+   loadRules(),
+   loadIntegrations(),
+   loadMembers(),
+   loadSubscription(),
+   loadSettings()
+  ]);
+
+  await loadDashboardReminders();
+ } catch (error) {
+  console.error(error);
+  alert("Ошибка обновления: " + error.message);
+ }
+}
+
+/* КАРТОЧКИ КЛИЕНТОВ */
+
+function leadCard(lead) {
  return `
- <div class="lead" data-id="${escapeHTML(lead.id)}" tabindex="0" role="button">
-  <div>
-   <div class="lead-name">${escapeHTML(lead.name)}</div>
-   <div class="lead-info">${escapeHTML(lead.phone||"Телефон не указан")}</div>
-   <div class="lead-info">${escapeHTML(lead.source||"Источник не указан")}</div>
+  <div class="lead" data-lead="${esc(lead.id)}" tabindex="0">
+   <div>
+    <div class="lead-name">${esc(lead.name)}</div>
+    <div class="lead-meta">
+     ${esc(lead.phone || "Телефон не указан")}
+     · ${esc(lead.source || "Источник не указан")}
+    </div>
+    <div class="lead-meta">${money(lead.estimated_value)}</div>
+   </div>
+   <span class="pill ${esc(lead.status)}">
+    ${esc(statusNames[lead.status] || lead.status)}
+   </span>
   </div>
-  <span class="pill status-${escapeHTML(lead.status)}">${escapeHTML(statusNames[lead.status]||lead.status||"Новая")}</span>
- </div>`;
+ `;
 }
 
-function attachLeadEvents(container){
- container.querySelectorAll(".lead").forEach(el=>{
-  const open=()=>openLead(el.dataset.id);
-  el.addEventListener("click",open);
-  el.addEventListener("keydown",e=>{
-   if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}
+function attachLeadCards(element) {
+ element.querySelectorAll("[data-lead]").forEach(node => {
+  const open = () => openLead(node.dataset.lead);
+  node.addEventListener("click", open);
+  node.addEventListener("keydown", event => {
+   if (event.key === "Enter") open();
   });
  });
 }
 
-function renderLeads(){
+/* ОТОБРАЖЕНИЕ */
+
+function renderAll() {
  renderStats();
- if(!leads.length){
-  $("leadsList").innerHTML='<div class="empty">Заявок пока нет. Добавьте первого клиента.</div>';
-  return;
- }
- $("leadsList").innerHTML=leads.map(leadHTML).join("");
- attachLeadEvents($("leadsList"));
+ renderClients();
+ renderLost();
+ renderRecent();
+ renderAnalytics();
 }
 
-function renderLostLeads(){
- const lost=leads.filter(x=>x.status==="lost");
- $("lostSectionCount").textContent=lost.length+" клиентов";
- if(!lost.length){
-  $("lostLeadsList").innerHTML='<div class="empty">Потерянных клиентов пока нет 🎉</div>';
-  return;
- }
- $("lostLeadsList").innerHTML=lost.map(lead=>`
-  <div class="lead" data-id="${escapeHTML(lead.id)}" tabindex="0" role="button">
-   <div>
-    <div class="lead-name">${escapeHTML(lead.name)}</div>
-    <div class="lead-info">${escapeHTML(lead.phone||"Телефон не указан")}</div>
-    <div class="lead-info">Причина: ${escapeHTML(lead.lost_reason||"Не указана")}</div>
-   </div>
-   <span class="pill status-lost">Потерян</span>
-  </div>`).join("");
- attachLeadEvents($("lostLeadsList"));
+function renderStats() {
+ $("statTotal").textContent = leads.length;
+ $("statNew").textContent = leads.filter(x => x.status === "new").length;
+ $("statLost").textContent = leads.filter(x => x.status === "lost").length;
+ $("statReturned").textContent = leads.filter(x => x.status === "returned").length;
 }
 
-async function loadTodayReminders(){
- const box=$("todayReminders");
- const now=new Date(),endOfToday=new Date();
- endOfToday.setHours(23,59,59,999);
+function renderClients() {
+ const query = ($("clientSearch").value || "").toLowerCase();
 
- const {data,error}=await db.from("reminders").select("*")
-  .eq("organization_id",currentOrg.id).eq("completed",false)
-  .lte("due_at",endOfToday.toISOString()).order("due_at",{ascending:true});
+ const filtered = leads.filter(lead =>
+  [lead.name, lead.phone, lead.email].some(value =>
+   String(value || "").toLowerCase().includes(query)
+  )
+ );
 
- if(error){box.textContent="Ошибка загрузки: "+error.message;return}
- if(!data||!data.length){
-  box.innerHTML='<div class="empty">На сегодня звонков нет 🎉</div>';
-  return;
- }
- box.innerHTML=data.map(item=>{
-  const lead=leads.find(x=>x.id===item.lead_id);
-  const date=new Date(item.due_at),overdue=date<now;
-  return `
-   <div class="reminder">
-    <strong>${escapeHTML(item.title)}</strong><br>
-    Клиент: ${escapeHTML(lead?.name||"Неизвестен")}<br>
-    Телефон: ${escapeHTML(lead?.phone||"Не указан")}<br>
-    <span style="color:${overdue?"#ff8298":"#91a7d0"}">
-     ${overdue?"Просрочено":"Сегодня"}: ${date.toLocaleString("ru-RU")}
-    </span><br>
-    <button class="secondary" data-complete="${escapeHTML(item.id)}" style="margin-top:10px">✓ Выполнено</button>
-   </div>`;
- }).join("");
+ $("clientsList").innerHTML = filtered.length
+  ? filtered.map(leadCard).join("")
+  : '<div class="empty">Клиентов пока нет.</div>';
+
+ attachLeadCards($("clientsList"));
 }
 
-$("todayReminders").addEventListener("click",async event=>{
- const button=event.target.closest("[data-complete]");
- if(!button)return;
- button.disabled=true;
- const {error}=await db.from("reminders").update({completed:true})
-  .eq("id",button.dataset.complete).eq("organization_id",currentOrg.id);
- if(error){alert("Ошибка: "+error.message);button.disabled=false;return}
- await loadTodayReminders();
-});
+$("clientSearch").addEventListener("input", renderClients);
 
-async function openLead(id){
- selectedLead=leads.find(x=>x.id===id);
- if(!selectedLead)return;
+function renderLost() {
+ const lost = leads.filter(lead => lead.status === "lost");
 
- $("editName").value=selectedLead.name||"";
- $("editPhone").value=selectedLead.phone||"";
- $("editEmail").value=selectedLead.email||"";
- $("editStatus").value=selectedLead.status||"new";
- $("editLostReason").value=selectedLead.lost_reason||"";
- $("editDescription").value=selectedLead.description||"";
- $("editNotes").value=selectedLead.notes||"";
- $("editNextContact").value=localDateTime(selectedLead.next_contact_at);
- $("editError").textContent="";
- $("reminderError").textContent="";
- $("reminderTitle").value="";
- $("reminderDate").value="";
- $("returnLeadBtn").classList.toggle("hidden",selectedLead.status!=="lost");
- $("lostReasonField").classList.toggle("hidden",selectedLead.status!=="lost");
+ $("lostTotal").textContent = lost.length + " клиентов";
 
- showModal("detailModal");
- await Promise.all([loadReminders(),loadActivities()]);
+ $("lostList").innerHTML = lost.length
+  ? lost.map(lead => `
+    <div class="lead" data-lead="${esc(lead.id)}">
+     <div>
+      <div class="lead-name">${esc(lead.name)}</div>
+      <div class="lead-meta">
+       ${esc(lead.phone || "")}
+       · Причина: ${esc(lead.lost_reason || "Не указана")}
+      </div>
+     </div>
+     <span class="pill lost">Потерян</span>
+    </div>
+   `).join("")
+  : '<div class="empty">Потерянных клиентов нет.</div>';
+
+ attachLeadCards($("lostList"));
 }
 
-$("editStatus").addEventListener("change",()=>{
- $("lostReasonField").classList.toggle("hidden",$("editStatus").value!=="lost");
-});
+function renderRecent() {
+ const recent = leads.slice(0, 5);
 
-async function loadReminders(){
- if(!selectedLead)return;
- const {data,error}=await db.from("reminders").select("*")
-  .eq("organization_id",currentOrg.id).eq("lead_id",selectedLead.id)
-  .order("due_at",{ascending:true});
- if(error){$("reminderList").textContent="Ошибка: "+error.message;return}
- if(!data||!data.length){
-  $("reminderList").innerHTML='<div class="sub">Напоминаний пока нет.</div>';
-  return;
- }
- $("reminderList").innerHTML=data.map(item=>`
-  <div class="reminder">
-   <strong>${escapeHTML(item.title)}</strong><br>
-   <span class="sub">${escapeHTML(new Date(item.due_at).toLocaleString("ru-RU"))}</span>
-   ${item.completed?" · Выполнено":""}
-  </div>`).join("");
+ $("recentLeads").innerHTML = recent.length
+  ? recent.map(leadCard).join("")
+  : '<div class="empty">Добавьте первую заявку.</div>';
+
+ attachLeadCards($("recentLeads"));
 }
 
-async function loadActivities(){
- if(!selectedLead)return;
- const box=$("activityList");
- box.innerHTML='<div class="sub">Загрузка истории...</div>';
+/* АНАЛИТИКА */
 
- const {data,error}=await db.from("lead_activities").select("*")
-  .eq("organization_id",currentOrg.id).eq("lead_id",selectedLead.id)
-  .order("created_at",{ascending:false});
+function renderAnalytics() {
+ const lost = leads.filter(x => x.status === "lost");
+ const returned = leads.filter(x => x.status === "returned");
+ const total = lost.length + returned.length;
 
- if(error){box.textContent="Не удалось загрузить историю: "+error.message;return}
- if(!data||!data.length){
-  box.innerHTML='<div class="sub">История пока пуста. Изменения статусов будут отображаться здесь.</div>';
-  return;
- }
- const names={status_changed:"Изменение статуса",note_added:"Добавлена заметка",contact:"Контакт с клиентом"};
- box.innerHTML=data.map(item=>`
-  <div class="activity">
-   <strong>${escapeHTML(names[item.activity_type]||item.activity_type)}</strong>
-   <div>${escapeHTML(item.description||"")}</div>
-   <small>${escapeHTML(new Date(item.created_at).toLocaleString("ru-RU"))}</small>
-  </div>`).join("");
-}
+ const rate = total ? Math.round(returned.length / total * 100) : 0;
 
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
- $("loginError").textContent="Выполняется вход...";
- const {data,error}=await db.auth.signInWithPassword({
-  email:$("email").value.trim(),password:$("password").value
+ const revenue = returned.reduce(
+  (sum, lead) => sum + Number(lead.estimated_value || 0), 0
+ );
+
+ $("aLost").textContent = lost.length;
+ $("aReturned").textContent = returned.length;
+ $("aRate").textContent = rate + "%";
+ $("aRevenue").textContent = money(revenue);
+
+ const reasons = {};
+
+ lost.forEach(lead => {
+  const reason = lead.lost_reason || "Не указана";
+  reasons[reason] = (reasons[reason] || 0) + 1;
  });
- if(error){$("loginError").textContent="Ошибка входа: "+error.message;return}
- currentUser=data.user;
+
+ const entries = Object.entries(reasons).sort((a, b) => b[1] - a[1]);
+
+ $("reasonChart").innerHTML = entries.length
+  ? entries.map(([name, count]) => `
+    <div style="margin:15px 0">
+     <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px">
+      <span>${esc(name)}</span><b>${count}</b>
+     </div>
+     <div class="bar">
+      <div style="width:${count / lost.length * 100}%"></div>
+     </div>
+    </div>
+   `).join("")
+  : '<div class="empty">Причины потери пока не указаны.</div>';
+
+ const counts = {};
+
+ Object.keys(statusNames).forEach(status => {
+  counts[status] = leads.filter(x => x.status === status).length;
+ });
+
+ $("statusChart").innerHTML = Object.entries(counts).map(([status, count]) => `
+  <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px">
+   <span>${statusNames[status]}</span><b>${count}</b>
+  </div>
+ `).join("");
+}
+
+/* НАПОМИНАНИЯ */
+
+async function loadDashboardReminders() {
+ const end = new Date();
+ end.setHours(23, 59, 59, 999);
+
+ const { data, error } = await db
+  .from("reminders")
+  .select("*")
+  .eq("organization_id", org.id)
+  .eq("completed", false)
+  .lte("due_at", end.toISOString())
+  .order("due_at");
+
+ if (error) {
+  $("dashboardReminders").textContent = "Ошибка: " + error.message;
+  return;
+ }
+
+ $("dashboardReminders").innerHTML = data?.length
+  ? data.map(reminder => {
+    const lead = leads.find(x => x.id === reminder.lead_id);
+    const overdue = new Date(reminder.due_at) < new Date();
+
+    return `
+     <div class="reminder">
+      <b>${esc(reminder.title)}</b>
+      <div class="sub">
+       ${esc(lead?.name || "Клиент")} · ${dt(reminder.due_at)}
+      </div>
+      <div class="actions">
+       <button class="secondary" data-done="${esc(reminder.id)}">✓ Выполнено</button>
+       ${lead ? `<button class="secondary" data-open="${esc(lead.id)}">Открыть клиента</button>` : ""}
+      </div>
+      <span style="color:${overdue ? "var(--red)" : "var(--green)"}">
+       ${overdue ? "Просрочено" : "Сегодня"}
+      </span>
+     </div>
+    `;
+   }).join("")
+  : '<div class="empty">На сегодня задач нет 🎉</div>';
+}
+
+$("dashboardReminders").addEventListener("click", async event => {
+ const done = event.target.closest("[data-done]");
+ const open = event.target.closest("[data-open]");
+
+ if (open) return openLead(open.dataset.open);
+ if (!done) return;
+
+ done.disabled = true;
+
+ const { error } = await db
+  .from("reminders")
+  .update({ completed: true })
+  .eq("id", done.dataset.done)
+  .eq("organization_id", org.id);
+
+ if (error) {
+  alert(error.message);
+  done.disabled = false;
+  return;
+ }
+
+ await loadDashboardReminders();
+});
+
+/* ДОБАВЛЕНИЕ КЛИЕНТА */
+
+function openAdd() {
+ selectedLead = null;
+ $("leadForm").reset();
+ $("leadError").textContent = "";
+ $("leadModalTitle").textContent = "Новая заявка";
+ $("leadExtra").classList.add("hidden");
+ openModal("leadModal");
+}
+
+/* ОТКРЫТИЕ КАРТОЧКИ */
+
+async function openLead(id) {
+ selectedLead = leads.find(lead => lead.id === id);
+ if (!selectedLead) return;
+
+ $("leadForm").reset();
+ $("leadModalTitle").textContent = "Карточка клиента";
+
+ $("fName").value = selectedLead.name || "";
+ $("fPhone").value = selectedLead.phone || "";
+ $("fEmail").value = selectedLead.email || "";
+ $("fSource").value = selectedLead.source || "manual";
+ $("fStatus").value = selectedLead.status || "new";
+ $("fReason").value = selectedLead.lost_reason || "";
+ $("fDescription").value = selectedLead.description || "";
+ $("fValue").value = selectedLead.estimated_value || "";
+ $("fNext").value = localInput(selectedLead.next_contact_at);
+ $("fNotes").value = selectedLead.notes || "";
+
+ $("leadError").textContent = "";
+ $("leadExtra").classList.remove("hidden");
+
+ $("returnBtn").classList.toggle("hidden", selectedLead.status !== "lost");
+
+ openModal("leadModal");
+
+ await Promise.all([loadLeadReminders(), loadActivities()]);
+}
+
+/* СОХРАНЕНИЕ КЛИЕНТА */
+
+$("leadForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ $("leadError").textContent = "Сохраняем...";
+
+ const status = $("fStatus").value;
+
+ const payload = {
+  organization_id: org.id,
+  name: $("fName").value.trim(),
+  phone: $("fPhone").value.trim() || null,
+  email: $("fEmail").value.trim() || null,
+  source: $("fSource").value,
+  status,
+  lost_reason: status === "lost" ? ($("fReason").value || null) : null,
+  description: $("fDescription").value.trim() || null,
+  estimated_value: $("fValue").value ? Number($("fValue").value) : null,
+  currency: org.currency || "RUB",
+  notes: $("fNotes").value.trim() || null,
+  next_contact_at: $("fNext").value
+   ? new Date($("fNext").value).toISOString()
+   : null,
+  updated_at: new Date().toISOString()
+ };
+
+ const result = selectedLead
+  ? await db.from("leads").update(payload)
+    .eq("id", selectedLead.id).eq("organization_id", org.id)
+  : await db.from("leads").insert(payload);
+
+ if (result.error) {
+  $("leadError").textContent = "Ошибка: " + result.error.message;
+  return;
+ }
+
+ closeModal("leadModal");
+ await loadLeads();
+ await loadDashboardReminders();
+});
+
+/* НАПОМИНАНИЯ В КАРТОЧКЕ */
+
+async function loadLeadReminders() {
+ const { data, error } = await db
+  .from("reminders")
+  .select("*")
+  .eq("organization_id", org.id)
+  .eq("lead_id", selectedLead.id)
+  .order("due_at");
+
+ if (error) {
+  $("leadReminders").textContent = error.message;
+  return;
+ }
+
+ $("leadReminders").innerHTML = data?.length
+  ? data.map(reminder => `
+    <div class="reminder">
+     <b>${esc(reminder.title)}</b>
+     <div class="sub">
+      ${dt(reminder.due_at)} · ${reminder.completed ? "Выполнено" : "Ожидает"}
+     </div>
+    </div>
+   `).join("")
+  : '<div class="empty">Напоминаний нет.</div>';
+}
+
+/* ИСТОРИЯ ДЕЙСТВИЙ */
+
+async function loadActivities() {
+ const { data, error } = await db
+  .from("lead_activities")
+  .select("*")
+  .eq("organization_id", org.id)
+  .eq("lead_id", selectedLead.id)
+  .order("created_at", { ascending: false });
+
+ if (error) {
+  $("leadActivities").textContent = error.message;
+  return;
+ }
+
+ $("leadActivities").innerHTML = data?.length
+  ? data.map(activity => `
+    <div class="activity">
+     <b>${esc(activity.activity_type)}</b>
+     <div>${esc(activity.description || "")}</div>
+     <small>${dt(activity.created_at)}</small>
+    </div>
+   `).join("")
+  : '<div class="empty">История пока пуста.</div>';
+}
+
+/* СОЗДАНИЕ НАПОМИНАНИЯ */
+
+$("quickReminderForm").addEventListener("submit", async event => {
+ event.preventDefault();
+ if (!selectedLead) return;
+
+ $("qError").textContent = "Создаём...";
+
+ const { error } = await db.from("reminders").insert({
+  organization_id: org.id,
+  lead_id: selectedLead.id,
+  user_id: user.id,
+  title: $("qTitle").value.trim(),
+  due_at: new Date($("qDate").value).toISOString(),
+  completed: false
+ });
+
+ if (error) {
+  $("qError").textContent = error.message;
+  return;
+ }
+
+ $("qError").textContent = "Напоминание создано.";
+ $("quickReminderForm").reset();
+
+ await loadLeadReminders();
+ await loadDashboardReminders();
+});
+
+/* ВОЗВРАТ КЛИЕНТА */
+
+$("returnBtn").addEventListener("click", async () => {
+ if (!selectedLead) return;
+ if (!confirm("Вернуть клиента в работу?")) return;
+
+ const { error } = await db
+  .from("leads")
+  .update({
+   status: "returned",
+   last_contact_at: new Date().toISOString(),
+   updated_at: new Date().toISOString()
+  })
+  .eq("id", selectedLead.id)
+  .eq("organization_id", org.id);
+
+ if (error) {
+  alert(error.message);
+  return;
+ }
+
+ closeModal("leadModal");
+ await loadLeads();
+});
+
+/* УДАЛЕНИЕ КЛИЕНТА */
+
+$("deleteBtn").addEventListener("click", async () => {
+ if (!selectedLead) return;
+ if (!confirm("Удалить заявку без возможности восстановления?")) return;
+
+ const { error } = await db
+  .from("leads")
+  .delete()
+  .eq("id", selectedLead.id)
+  .eq("organization_id", org.id);
+
+ if (error) {
+  alert(error.message);
+  return;
+ }
+
+ closeModal("leadModal");
+ await loadLeads();
+ await loadDashboardReminders();
+});
+
+/* ИИ-РЕКОМЕНДАЦИИ */
+
+function renderAI() {
+ const lost = leads.filter(x => x.status === "lost");
+ const noPhone = lost.filter(x => !x.phone);
+
+ const inactive = leads.filter(x =>
+  x.status === "in_progress" &&
+  x.updated_at &&
+  Date.now() - new Date(x.updated_at).getTime() > 7 * 86400000
+ );
+
+ const returned = leads.filter(x => x.status === "returned");
+ const items = [];
+
+ if (lost.length) {
+  items.push([
+   "Приоритет: потерянные клиенты",
+   `${lost.length} клиентов находятся в статусе «Потерянная». Начните с тех, у кого есть телефон.`,
+   lost[0].id
+  ]);
+ }
+
+ if (inactive.length) {
+  items.push([
+   "Проверьте неактивные заявки",
+   `${inactive.length} заявок находятся в работе без обновлений более 7 дней.`,
+   inactive[0].id
+  ]);
+ }
+
+ if (noPhone.length) {
+  items.push([
+   "Заполните контакты",
+   `${noPhone.length} потерянных клиентов не имеют указанного телефона.`,
+   null
+  ]);
+ }
+
+ if (returned.length) {
+  items.push([
+   "Возвраты уже есть",
+   `В базе ${returned.length} возвращённых клиентов.`,
+   returned[0].id
+  ]);
+ }
+
+ $("aiRecommendations").innerHTML = items.length
+  ? items.map(([title, description, id]) => `
+    <div class="event">
+     <b>${esc(title)}</b>
+     <p class="sub">${esc(description)}</p>
+     ${id ? `<button class="secondary" data-ai-open="${esc(id)}">Открыть клиента</button>` : ""}
+    </div>
+   `).join("")
+  : '<div class="empty">Пока нет рекомендаций.</div>';
+}
+
+$("aiRecommendations").addEventListener("click", event => {
+ const button = event.target.closest("[data-ai-open]");
+ if (button) openLead(button.dataset.aiOpen);
+});
+
+/* АВТОМАТИЗАЦИИ */
+
+function renderRules() {
+ $("automationList").innerHTML = rules.length
+  ? rules.map(rule => `
+    <div class="event">
+     <div class="panel-head">
+      <b>${esc(rule.name)}</b>
+      <span class="pill ${rule.enabled ? "returned" : "lost"}">
+       ${rule.enabled ? "Включено" : "Выключено"}
+      </span>
+     </div>
+     <div class="sub">
+      Событие: ${esc(rule.trigger_type)}
+      · Задержка: ${rule.delay_hours} ч
+      · Действие: ${esc(rule.action_type)}
+     </div>
+     <div class="actions">
+      <button class="secondary" data-rule-edit="${esc(rule.id)}">Изменить</button>
+      <button class="danger" data-rule-delete="${esc(rule.id)}">Удалить</button>
+     </div>
+    </div>
+   `).join("")
+  : '<div class="empty">Правил пока нет. Создайте первое.</div>';
+
+ $("billingRules").textContent = rules.length;
+}
+
+function openAutomation(rule = null) {
+ editingRule = rule;
+ $("automationForm").reset();
+ $("ruleError").textContent = "";
+
+ if (rule) {
+  $("ruleName").value = rule.name;
+  $("ruleTrigger").value = rule.trigger_type;
+  $("ruleDelay").value = rule.delay_hours;
+  $("ruleAction").value = rule.action_type;
+  $("ruleMessage").value = rule.message_template || "";
+  $("ruleEnabled").checked = rule.enabled;
+ }
+
+ openModal("automationModal");
+}
+
+$("automationList").addEventListener("click", async event => {
+ const edit = event.target.closest("[data-rule-edit]");
+ const remove = event.target.closest("[data-rule-delete]");
+
+ if (edit) {
+  openAutomation(rules.find(x => x.id === edit.dataset.ruleEdit));
+  return;
+ }
+
+ if (remove) {
+  if (!confirm("Удалить правило?")) return;
+
+  const { error } = await db
+   .from("automation_rules")
+   .delete()
+   .eq("id", remove.dataset.ruleDelete)
+   .eq("organization_id", org.id);
+
+  if (error) {
+   alert(error.message);
+   return;
+  }
+
+  await loadRules();
+ }
+});
+
+$("automationForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ const payload = {
+  organization_id: org.id,
+  name: $("ruleName").value.trim(),
+  trigger_type: $("ruleTrigger").value,
+  delay_hours: Number($("ruleDelay").value),
+  action_type: $("ruleAction").value,
+  message_template: $("ruleMessage").value.trim() || null,
+  enabled: $("ruleEnabled").checked,
+  updated_at: new Date().toISOString()
+ };
+
+ $("ruleError").textContent = "Сохраняем...";
+
+ const result = editingRule
+  ? await db.from("automation_rules").update(payload)
+    .eq("id", editingRule.id).eq("organization_id", org.id)
+  : await db.from("automation_rules").insert(payload);
+
+ if (result.error) {
+  $("ruleError").textContent = result.error.message;
+  return;
+ }
+
+ closeModal("automationModal");
+ await loadRules();
+});
+
+/* ИНТЕГРАЦИИ */
+
+function renderIntegrations() {
+ $("integrationList").innerHTML = integrations.length
+  ? integrations.map(integration => `
+    <div class="event">
+     <b>${esc(integration.provider)}</b>
+     <div class="sub">Статус: ${integration.enabled ? "Включена" : "Отключена"}</div>
+     <div class="sub">
+      Настройки: ${esc(JSON.stringify(integration.settings || {}))}
+     </div>
+    </div>
+   `).join("")
+  : '<div class="empty">Записей интеграций пока нет.</div>';
+}
+
+/* КОМАНДА */
+
+function renderTeam() {
+ $("billingMembers").textContent = members.length;
+
+ $("teamList").innerHTML = members.length
+  ? members.map(member => `
+    <div class="event">
+     <b>${member.user_id === user.id ? "Вы" : "Участник"}</b>
+     <div class="sub">ID пользователя: ${esc(member.user_id)}</div>
+     <div class="sub">Роль: ${esc(member.role || "member")}</div>
+    </div>
+   `).join("")
+  : '<div class="empty">Участники не найдены.</div>';
+}
+
+/* ТАРИФ */
+
+function renderBilling() {
+ const plan = subscription?.plan_code || "free";
+ $("planName").textContent = plan.toUpperCase();
+
+ $("planStatus").textContent =
+  "Статус: " + (subscription?.status || "не указан") +
+  (subscription?.current_period_end
+   ? " · до " + dt(subscription.current_period_end)
+   : "");
+}
+
+/* НАСТРОЙКИ */
+
+$("settingsForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ $("settingsMessage").textContent = "Сохраняем...";
+
+ const payload = {
+  organization_id: org.id,
+  language: $("settingLanguage").value,
+  currency: $("settingCurrency").value,
+  timezone: $("settingTimezone").value.trim() || "Europe/Moscow",
+  company_description: $("settingDescription").value.trim() || null,
+  updated_at: new Date().toISOString()
+ };
+
+ const { error } = await db
+  .from("organization_settings")
+  .upsert(payload, { onConflict: "organization_id" });
+
+ if (error) {
+  $("settingsMessage").textContent = "Ошибка: " + error.message;
+  return;
+ }
+
+ org.currency = payload.currency;
+ $("settingsMessage").textContent = "Настройки сохранены.";
+});
+
+/* АВТОРИЗАЦИЯ */
+
+$("loginForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ $("loginError").textContent = "Выполняется вход...";
+
+ const { data, error } = await db.auth.signInWithPassword({
+  email: $("email").value.trim(),
+  password: $("password").value
+ });
+
+ if (error) {
+  $("loginError").textContent = "Ошибка входа: " + error.message;
+  return;
+ }
+
+ user = data.user;
  await startApp();
 });
 
-async function startApp(){
- try{
-  if(!currentUser){
-   const {data,error}=await db.auth.getUser();
-   if(error)throw error;
-   currentUser=data.user;
+/* ЗАПУСК */
+
+async function startApp() {
+ try {
+  if (!user) {
+   const { data, error } = await db.auth.getUser();
+   if (error) throw error;
+   user = data.user;
   }
-  if(!currentUser)return;
-  await loadCompany();
-  await loadLeads();
-  await loadTodayReminders();
+
+  if (!user) return;
+
+  await loadOrg();
+
   $("loginScreen").classList.add("hidden");
   $("app").classList.remove("hidden");
-  $("logoutBtn").classList.remove("hidden");
- }catch(error){
+
+  await refreshAll();
+
+ } catch (error) {
   $("loginScreen").classList.remove("hidden");
   $("app").classList.add("hidden");
-  $("loginError").textContent="Ошибка: "+error.message;
+  $("loginError").textContent = "Ошибка: " + error.message;
  }
 }
 
-$("logoutBtn").addEventListener("click",async()=>{
+/* ВЫХОД */
+
+$("logoutBtn").addEventListener("click", async () => {
  await db.auth.signOut();
- currentUser=null;currentOrg=null;leads=[];
+
+ user = null;
+ org = null;
+
  $("app").classList.add("hidden");
- $("logoutBtn").classList.add("hidden");
  $("loginScreen").classList.remove("hidden");
 });
 
-$("addBtn").addEventListener("click",()=>{
- $("addLeadForm").reset();
- $("addError").textContent="";
- showModal("addModal");
-});
+/* ВОССТАНОВЛЕНИЕ СЕССИИ */
 
-$("addLeadForm").addEventListener("submit",async e=>{
- e.preventDefault();
- $("addError").textContent="Сохраняем...";
- const payload={
-  organization_id:currentOrg.id,
-  name:$("newName").value.trim(),
-  phone:$("newPhone").value.trim()||null,
-  email:$("newEmail").value.trim()||null,
-  source:$("newSource").value,
-  description:$("newDescription").value.trim()||null,
-  estimated_value:$("newValue").value?Number($("newValue").value):null,
-  currency:currentOrg.currency||"RUB",
-  status:"new"
- };
- const {error}=await db.from("leads").insert(payload);
- if(error){$("addError").textContent="Ошибка: "+error.message;return}
- closeModal("addModal");
- await loadLeads();
- await loadTodayReminders();
-});
+(async () => {
+ const { data, error } = await db.auth.getSession();
 
-$("detailForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(!selectedLead)return;
- $("editError").textContent="Сохраняем...";
-
- const nextDate=$("editNextContact").value;
- const newStatus=$("editStatus").value;
- const newReason=newStatus==="lost"?($("editLostReason").value||null):null;
- const oldReason=selectedLead.lost_reason||null;
-
- const payload={
-  name:$("editName").value.trim(),
-  phone:$("editPhone").value.trim()||null,
-  email:$("editEmail").value.trim()||null,
-  status:newStatus,
-  lost_reason:newReason,
-  description:$("editDescription").value.trim()||null,
-  notes:$("editNotes").value.trim()||null,
-  next_contact_at:nextDate?new Date(nextDate).toISOString():null,
-  updated_at:new Date().toISOString()
- };
-
- const {error}=await db.from("leads").update(payload)
-  .eq("id",selectedLead.id).eq("organization_id",currentOrg.id);
-
- if(error){$("editError").textContent="Ошибка сохранения: "+error.message;return}
-
- if(newReason&&newReason!==oldReason){
-  const {error:activityError}=await db.from("lead_activities").insert({
-   organization_id:currentOrg.id,lead_id:selectedLead.id,
-   user_id:currentUser.id,activity_type:"note_added",
-   description:"Причина потери: "+newReason
-  });
-  if(activityError)console.error("Ошибка записи истории:",activityError.message);
- }
-
- closeModal("detailModal");
- await loadLeads();
- await loadTodayReminders();
-});
-
-$("returnLeadBtn").addEventListener("click",async()=>{
- if(!selectedLead||selectedLead.status!=="lost")return;
- if(!confirm("Вернуть этого клиента в работу?"))return;
-
- const button=$("returnLeadBtn");
- button.disabled=true;
- button.textContent="Возвращаем...";
-
- const {error}=await db.from("leads").update({
-  status:"returned",
-  last_contact_at:new Date().toISOString(),
-  updated_at:new Date().toISOString()
- }).eq("id",selectedLead.id).eq("organization_id",currentOrg.id);
-
- if(error){
-  alert("Не удалось вернуть клиента: "+error.message);
-  button.disabled=false;
-  button.textContent="↩ Вернуть клиента";
+ if (error) {
+  $("loginError").textContent = error.message;
   return;
  }
- closeModal("detailModal");
- await loadLeads();
- await loadTodayReminders();
-});
 
-$("reminderForm").addEventListener("submit",async e=>{
- e.preventDefault();
- if(!selectedLead)return;
- $("reminderError").textContent="Создаём напоминание...";
- const payload={
-  organization_id:currentOrg.id,
-  lead_id:selectedLead.id,
-  user_id:currentUser.id,
-  title:$("reminderTitle").value.trim(),
-  due_at:new Date($("reminderDate").value).toISOString(),
-  completed:false
- };
- const {error}=await db.from("reminders").insert(payload);
- if(error){$("reminderError").textContent="Ошибка: "+error.message;return}
- $("reminderError").textContent="Напоминание создано!";
- $("reminderTitle").value="";
- $("reminderDate").value="";
- await loadReminders();
- await loadTodayReminders();
-});
-
-$("deleteLeadBtn").addEventListener("click",async()=>{
- if(!selectedLead)return;
- if(!confirm("Точно удалить эту заявку?"))return;
- const {error}=await db.from("leads").delete()
-  .eq("id",selectedLead.id).eq("organization_id",currentOrg.id);
- if(error){$("editError").textContent="Ошибка удаления: "+error.message;return}
- closeModal("detailModal");
- await loadLeads();
- await loadTodayReminders();
-});
-
-(async function init(){
- const {data,error}=await db.auth.getSession();
- if(error){$("loginError").textContent="Ошибка проверки сессии: "+error.message;return}
- if(data.session){
-  currentUser=data.session.user;
+ if (data.session) {
+  user = data.session.user;
   await startApp();
  }
 })();
 </script>
+
 </body>
 </html>
+
