@@ -656,8 +656,8 @@ section{padding:75px 0}
             <div id="crmEditMsg" class="crm-msg" aria-live="polite"></div>
           </form>
           <div class="crm-grid" style="margin-top:12px">
-            <div><label>Заметка</label><textarea id="crmNoteText" placeholder="Итог разговора, потребности, договорённости..."></textarea><button class="crm-small" id="crmAddNote" type="button">Добавить заметку в историю</button></div>
-            <div><label>Назначить ответственного</label><select id="crmAssign"><option value="">Не назначен</option></select><p class="crm-muted">Список сотрудников берётся из участников организации.</p></div>
+            <div><label for="crmNoteText">Заметка</label><textarea id="crmNoteText" placeholder="Итог разговора, потребности, договорённости..."></textarea><button class="crm-small" id="crmAddNote" type="button">Добавить заметку в историю</button></div>
+            <div><label for="crmAssign">Назначить ответственного</label><select id="crmAssign"><option value="">Не назначен</option></select><p class="crm-muted">Список сотрудников берётся из участников организации.</p></div>
           </div>
           <h4>История общения</h4><div id="crmActivityList" class="crm-list"></div>
         </div>
@@ -845,6 +845,7 @@ leadForm.addEventListener('submit', async (e) => {
     const set=(selector,value)=>{const node=document.querySelector(selector);if(node)node.textContent=value};
     const attr=(selector,name,value)=>{const node=document.querySelector(selector);if(node)node.setAttribute(name,value)};
     set('#crm .sectionhead h2','LeadBack CRM');
+    set('#crmApp h3','Workspace');
     set('#crm .sectionhead p','Manage customers, deals, tasks, contact history, analytics and your team in one workspace.');
     set('#crmAuth h3','Sign in to CRM');
     set('label[for="crmEmail"]','Email address');set('label[for="crmPassword"]','Password');
@@ -870,7 +871,7 @@ leadForm.addEventListener('submit', async (e) => {
     [['crmEditName','Name *'],['crmEditPhone','Phone'],['crmEditEmail','Email'],['crmEditCompany','Company'],['crmEditValue','Estimated value'],['crmEditCurrency','Currency'],['crmEditSource','Source'],['crmEditStatus','Status'],['crmEditDescription','Description / customer need']].forEach(([id,value])=>set('label[for="'+id+'"]',value));
     set('#crmEditLeadForm button[type="submit"]','Save changes');
     set('label[for="crmNoteText"]','Note');attr('#crmNoteText','placeholder','Call summary, customer needs, agreements…');
-    set('#crmAddNote','Add note to history');set('#crmDetail .crm-grid label:not([for])','Assign owner');
+    set('#crmAddNote','Add note to history');set('label[for="crmAssign"]','Assign owner');
     set('#crmDetail h4:last-of-type','Contact history');
     set('#crmTab-pipeline p','Move deals between stages using the status selector in the lead list.');
     set('#crmTab-tasks .crm-panel h3','Create a task / reminder');
@@ -901,8 +902,8 @@ leadForm.addEventListener('submit', async (e) => {
     if(error){members=[];return;}
     members=(data||[]).map(m=>({...m,email:m.email||m.user_email||null}));
     const opts='<option value="">Не назначен</option>'+members.map(m=>`<option value="${safe(m.user_id)}">${safe(m.email||('Сотрудник '+String(m.user_id).slice(0,8)))}</option>`).join('');
-    el('crmAssign').innerHTML=opts;
-    el('crmTaskAssignee').innerHTML='<option value="">Я</option>'+members.filter(m=>m.user_id!==user.id).map(m=>`<option value="${safe(m.user_id)}">${safe(m.email||String(m.user_id).slice(0,8))}</option>`).join('');
+    el('crmAssign').innerHTML=opts.replace('Не назначен',tr('Не назначен','Unassigned'));
+    el('crmTaskAssignee').innerHTML='<option value="">'+tr('Я','Me')+'</option>'+members.filter(m=>m.user_id!==user.id).map(m=>`<option value="${safe(m.user_id)}">${safe(m.email||String(m.user_id).slice(0,8))}</option>`).join('');
     el('crmTeamList').innerHTML=members.length?members.map(m=>`<div class="crm-item"><strong>${safe(m.email||'Участник')}</strong><br><small>ID: ${safe(m.user_id)} · Роль: ${safe(m.role||'участник')}</small></div>`).join(''):'<div class="crm-muted">Участники не найдены или нет доступа к memberships.</div>';
   }
   async function load(){
@@ -924,30 +925,30 @@ leadForm.addEventListener('submit', async (e) => {
     el('crmNew').textContent=rows.filter(r=>r.status==='new').length;
     el('crmWork').textContent=rows.filter(r=>r.status==='in_progress').length;
     el('crmWon').textContent=rows.filter(r=>r.status==='won').length;
-    if(!filtered.length){el('crmLeadsBody').innerHTML='<tr><td colspan="6">Клиентов пока нет.</td></tr>';}
+    if(!filtered.length){el('crmLeadsBody').innerHTML='<tr><td colspan="6">'+tr('Клиентов пока нет.','No leads yet.')+'</td></tr>';}
     else el('crmLeadsBody').innerHTML=filtered.map(r=>{
       const contact=[r.phone,r.email].filter(Boolean).join(' · ')||'—';
       const opts=Object.entries(stages).map(([v,t])=>`<option value="${v}" ${r.status===v?'selected':''}>${t}</option>`).join('');
       const value=r.estimated_value==null?'':Number(r.estimated_value).toLocaleString('ru-RU')+' '+(r.currency==='RUB'?'₽':'€');
-      return `<tr><td><strong>${safe(r.name||'Без имени')}</strong><div class="note" style="margin:3px 0 0">${safe(r.company||'')}${value?' · '+safe(value):''}</div></td><td>${safe(contact)}</td><td>${safe(memberLabel(r.assigned_to))}</td><td><select data-status-id="${safe(r.id)}">${opts}</select></td><td>${safe(r.created_at?new Date(r.created_at).toLocaleDateString('ru-RU'):'—')}</td><td><div class="crm-row-actions"><button class="crm-small" data-open-id="${safe(r.id)}">Карточка</button><button class="crm-small" data-delete-id="${safe(r.id)}">Удалить</button></div></td></tr>`;
+      return `<tr><td><strong>${safe(r.name||'Без имени')}</strong><div class="note" style="margin:3px 0 0">${safe(r.company||'')}${value?' · '+safe(value):''}</div></td><td>${safe(contact)}</td><td>${safe(memberLabel(r.assigned_to))}</td><td><select data-status-id="${safe(r.id)}">${opts}</select></td><td>${safe(r.created_at?new Date(r.created_at).toLocaleDateString('ru-RU'):'—')}</td><td><div class="crm-row-actions"><button class="crm-small" data-open-id="${safe(r.id)}">'+tr('Карточка','Details')+'</button><button class="crm-small" data-delete-id="${safe(r.id)}">'+tr('Удалить','Delete')+'</button></div></td></tr>`;
     }).join('');
     renderBoard();renderTasks();renderAnalytics();
   }
   function renderBoard(){
     el('crmBoard').innerHTML=Object.entries(stages).map(([status,label])=>{
       const list=rows.filter(r=>r.status===status);
-      return `<div class="crm-lane"><h4>${label} <span class="crm-muted">(${list.length})</span></h4>${list.map(r=>`<div class="crm-lead-card"><strong>${safe(r.name)}</strong><div class="crm-muted">${safe(r.phone||r.email||'')}</div><button class="crm-small" data-board-open="${safe(r.id)}">Открыть</button></div>`).join('')||'<div class="crm-muted">Пусто</div>'}</div>`;
+      return `<div class="crm-lane"><h4>${label} <span class="crm-muted">(${list.length})</span></h4>${list.map(r=>`<div class="crm-lead-card"><strong>${safe(r.name)}</strong><div class="crm-muted">${safe(r.phone||r.email||'')}</div><button class="crm-small" data-board-open="${safe(r.id)}">${tr('Открыть','Open')}</button></div>`).join('')||'<div class="crm-muted">'+tr('Пусто','Empty')+'</div>'}</div>`;
     }).join('');
   }
   function fillLeadSelectors(){
-    const opts='<option value="">Без привязки к клиенту</option>'+rows.map(r=>`<option value="${safe(r.id)}">${safe(r.name)}${r.phone?' · '+safe(r.phone):''}</option>`).join('');
+    const opts='<option value="">'+tr('Без привязки к клиенту','No linked lead')+'</option>'+rows.map(r=>`<option value="${safe(r.id)}">${safe(r.name)}${r.phone?' · '+safe(r.phone):''}</option>`).join('');
     el('crmTaskLead').innerHTML=opts;
   }
   async function renderTasks(){
     const open=tasks.filter(t=>!t.completed_at),done=tasks.filter(t=>t.completed_at);
-    const card=t=>`<div class="crm-item"><strong>${safe(t.title)}</strong><div class="crm-muted">${safe(dateText(t.due_at))} · ${safe(memberLabel(t.assigned_to))}</div><div>${safe(t.description||'')}</div>${t.lead_id?`<small>Клиент: ${safe(rows.find(r=>String(r.id)===String(t.lead_id))?.name||'')}</small>`:''}<div class="crm-actions"><button class="crm-small" data-task-done="${safe(t.id)}">${t.completed_at?'Вернуть в работу':'Выполнено'}</button><button class="crm-small" data-task-delete="${safe(t.id)}">Удалить</button></div></div>`;
-    el('crmTasksList').innerHTML=open.map(card).join('')||'<div class="crm-muted">Открытых задач нет.</div>';
-    el('crmDoneTasks').innerHTML=done.map(card).join('')||'<div class="crm-muted">Пока нет выполненных задач.</div>';
+    const card=t=>`<div class="crm-item"><strong>${safe(t.title)}</strong><div class="crm-muted">${safe(dateText(t.due_at))} · ${safe(memberLabel(t.assigned_to))}</div><div>${safe(t.description||'')}</div>${t.lead_id?`<small>Клиент: ${safe(rows.find(r=>String(r.id)===String(t.lead_id))?.name||'')}</small>`:''}<div class="crm-actions"><button class="crm-small" data-task-done="${safe(t.id)}">${t.completed_at?tr('Вернуть в работу','Reopen') : tr('Выполнено','Complete')}</button><button class="crm-small" data-task-delete="${safe(t.id)}">${tr('Удалить','Delete')}</button></div></div>`;
+    el('crmTasksList').innerHTML=open.map(card).join('')||'<div class="crm-muted">'+tr('Открытых задач нет.','No open tasks.')+'</div>';
+    el('crmDoneTasks').innerHTML=done.map(card).join('')||'<div class="crm-muted">'+tr('Пока нет выполненных задач.','No completed tasks yet.')+'</div>';
   }
   function renderAnalytics(){
     const total=rows.length,won=rows.filter(r=>r.status==='won').length,lost=rows.filter(r=>r.status==='lost').length;
@@ -966,7 +967,7 @@ leadForm.addEventListener('submit', async (e) => {
     el('crmEditValue').value=r.estimated_value??'';el('crmEditCurrency').value=r.currency||'EUR';el('crmEditSource').value=r.source||'manual';el('crmEditStatus').value=r.status||'new';el('crmEditDescription').value=r.description||'';
     say('crmEditMsg','');el('crmAssign').value=r.assigned_to||'';
     const {data,error}=await client.from('leadback_activities').select('*').eq('organization_id',orgId).eq('lead_id',r.id).order('created_at',{ascending:false}).limit(100);
-    el('crmActivityList').innerHTML=error?'<div class="crm-muted">История недоступна. Выполните SQL-настройку.</div>':(data||[]).map(a=>`<div class="crm-item"><strong>${safe(a.activity_type==='note'?'Заметка':a.activity_type)}</strong><div>${safe(a.body||'')}</div><small>${safe(dateText(a.created_at))}</small></div>`).join('')||'<div class="crm-muted">История пока пустая.</div>';
+    el('crmActivityList').innerHTML=error?'<div class="crm-muted">История недоступна. Выполните SQL-настройку.</div>':(data||[]).map(a=>`<div class="crm-item"><strong>${safe(a.activity_type==='note'?tr('Заметка','Note'):a.activity_type)}</strong><div>${safe(a.body||'')}</div><small>${safe(dateText(a.created_at))}</small></div>`).join('')||'<div class="crm-muted">История пока пустая.</div>';
   }
   async function addActivity(body,type='note'){
     if(!selectedLead)return;
