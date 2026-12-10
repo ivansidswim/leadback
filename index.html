@@ -1,103 +1,489 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b14">
-<title>LeadBack — CRM нового поколения</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="LeadBack — система управления заявками и возврата клиентов для любого бизнеса.">
+<title>LeadBack — возвращайте клиентов</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-:root{--bg:#080b14;--panel:#111725;--panel2:#161f30;--border:rgba(255,255,255,.08);--text:#f4f7ff;--muted:#8792a8;--blue:#6685ff;--cyan:#45d7e8;--green:#35d49a;--red:#ff667d;--orange:#ffb45c;--radius:20px}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh;overflow-x:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}h1,h2,h3,p{margin-top:0}*::-webkit-scrollbar{width:7px;height:7px}*::-webkit-scrollbar-thumb{background:#29344a;border-radius:20px}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}
-.background{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;background:radial-gradient(ellipse at 10% 10%,rgba(72,91,220,.16),transparent 40%),radial-gradient(ellipse at 90% 80%,rgba(36,190,202,.10),transparent 40%),#080b14}.orb{position:absolute;border-radius:50%;filter:blur(2px);animation:float 12s ease-in-out infinite}.orb.one{width:350px;height:350px;top:-150px;right:5%;background:radial-gradient(circle at 30% 30%,#8297ff,transparent 65%);opacity:.18}.orb.two{width:280px;height:280px;bottom:-130px;left:15%;background:radial-gradient(circle at 40% 40%,#35d9df,transparent 65%);opacity:.15;animation-delay:-5s}@keyframes float{0%,100%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(25px,-35px,0) rotate(15deg)}}@keyframes appear{from{opacity:0;transform:translateY(15px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
-.btn{border:0;border-radius:12px;padding:12px 17px;color:white;font-weight:700;background:linear-gradient(135deg,#6685ff,#5268d9);box-shadow:0 7px 25px rgba(80,105,240,.2);transition:.25s;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}.btn.secondary{background:#202a3c;border:1px solid var(--border);box-shadow:none}.btn.danger{background:#9e354b;box-shadow:none}.btn.success{background:#168c69;box-shadow:none}.btn.small-btn{padding:8px 11px;font-size:12px}.input,.select,.textarea{width:100%;background:#0d1421;border:1px solid var(--border);color:white;padding:13px 14px;border-radius:12px;outline:none;transition:.2s}.input:focus,.select:focus,.textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(102,133,255,.12)}.textarea{resize:vertical;min-height:90px}.field{display:flex;flex-direction:column;gap:8px;margin-bottom:15px}.field label{font-size:12px;color:#aab5c9;font-weight:600}option{background:#111725}
-.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:25px}.login-card{width:100%;max-width:440px;padding:35px;background:rgba(17,23,37,.88);border:1px solid var(--border);border-radius:28px;backdrop-filter:blur(25px);box-shadow:0 30px 100px rgba(0,0,0,.4);animation:appear .6s ease}.logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:24px;letter-spacing:-1px}.logo-icon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#6685ff,#35d7e8);box-shadow:0 8px 30px rgba(75,115,255,.3)}.logo-icon svg{width:24px;height:24px}.login-title{font-size:30px;font-weight:900;margin:35px 0 8px}.login-description{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:28px}.login-error{color:#ff7186;font-size:13px;margin:12px 0}.login-footer{text-align:center;color:#64718a;font-size:11px;margin-top:25px}
-.app{display:none;min-height:100vh}.app.active{display:flex}.sidebar{width:255px;position:fixed;left:0;top:0;bottom:0;padding:25px 16px;background:rgba(12,17,28,.9);border-right:1px solid var(--border);backdrop-filter:blur(25px);z-index:20;display:flex;flex-direction:column}.sidebar-logo{padding:0 10px 35px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#62718b;padding:15px 12px 9px;font-weight:800}.nav-item{width:100%;display:flex;align-items:center;gap:13px;border:0;background:transparent;color:#929db2;padding:12px;border-radius:12px;text-align:left;font-size:13px;font-weight:600;transition:.2s;margin-bottom:4px}.nav-item svg{width:18px;height:18px}.nav-item:hover{background:#19243a;color:white}.nav-item.active{color:white;background:linear-gradient(100deg,rgba(102,133,255,.24),rgba(53,215,232,.08));box-shadow:inset 3px 0 #6685ff}.sidebar-bottom{margin-top:auto}.profile{display:flex;align-items:center;gap:10px;padding:14px 9px;border-top:1px solid var(--border)}.avatar{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#6685ff,#35d7e8);color:white;font-weight:900}.profile-info{min-width:0;flex:1}.profile-info strong{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}.profile-info span{font-size:10px;color:var(--muted)}.main{margin-left:255px;width:calc(100% - 255px);min-height:100vh;padding:28px 34px 60px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:30px}.page-heading h1{font-size:26px;margin:0 0 6px;font-weight:900;letter-spacing:-.8px}.page-heading p{font-size:12px;color:var(--muted);margin:0}.top-actions{display:flex;gap:10px;align-items:center}.icon-btn{width:42px;height:42px;border-radius:13px;background:#151e2e;border:1px solid var(--border);color:white;display:grid;place-items:center}.icon-btn svg{width:18px;height:18px}.mobile-menu{display:none}.page{display:none;animation:appear .35s ease}.page.active{display:block}
-.hero{position:relative;overflow:hidden;border:1px solid rgba(133,155,255,.17);border-radius:25px;padding:30px;margin-bottom:25px;background:linear-gradient(120deg,rgba(48,65,125,.55),rgba(19,35,54,.8));box-shadow:0 20px 60px rgba(0,0,0,.2)}.hero:after{content:"";position:absolute;width:270px;height:270px;right:4%;top:-120px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 25px rgba(255,255,255,.025),0 0 0 55px rgba(255,255,255,.02)}.hero-content{position:relative;z-index:2;max-width:600px}.hero h2{font-size:25px;margin-bottom:10px}.hero p{font-size:13px;color:#bdc9e5;line-height:1.7;margin-bottom:20px}.hero-tag{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:800;color:#9be7e9;background:rgba(53,215,232,.1);padding:7px 11px;border-radius:30px;margin-bottom:15px}
-.stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:25px}.stat-card{position:relative;overflow:hidden;padding:20px;border-radius:19px;border:1px solid var(--border);background:linear-gradient(145deg,rgba(24,34,52,.95),rgba(15,22,35,.95));transition:.3s}.stat-card:hover{transform:translateY(-5px);border-color:rgba(102,133,255,.4)}.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.stat-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:rgba(102,133,255,.14);color:#91a5ff}.stat-icon svg{width:19px;height:19px}.stat-number{font-size:27px;font-weight:900;letter-spacing:-1px}.stat-label{font-size:11px;color:var(--muted);margin-top:5px}.stat-decoration{position:absolute;width:100px;height:100px;right:-40px;bottom:-55px;border-radius:50%;background:rgba(102,133,255,.08);filter:blur(3px)}.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:17px}.panel{background:rgba(17,25,40,.88);border:1px solid var(--border);border-radius:20px;padding:21px;min-width:0}.panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.panel-header h3{font-size:14px;margin:0;font-weight:800}.panel-header span{font-size:11px;color:var(--muted)}.activity-list{display:flex;flex-direction:column;gap:13px}.activity-row{display:flex;gap:11px;align-items:center}.activity-dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);flex-shrink:0}.activity-text{flex:1;min-width:0;font-size:11px;line-height:1.5}.activity-text strong{display:block;color:white}.activity-text span{color:var(--muted)}.empty{padding:30px 15px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px;flex-wrap:wrap}.toolbar-left{display:flex;gap:10px;flex:1;min-width:180px}.search{max-width:300px}.filter{max-width:180px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th{text-align:left;padding:13px 12px;font-size:10px;color:#71809a;text-transform:uppercase;letter-spacing:.7px;border-bottom:1px solid var(--border)}td{padding:15px 12px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.045)}tbody tr:hover{background:rgba(255,255,255,.025)}.client-name{font-weight:700;color:white}.client-sub{font-size:10px;color:var(--muted);margin-top:4px}.status{display:inline-flex;padding:6px 9px;border-radius:30px;font-size:10px;font-weight:700;white-space:nowrap;background:rgba(102,133,255,.12);color:#9baeff}.status.lost{background:rgba(255,102,125,.12);color:#ff8798}.status.returned,.status.sold{background:rgba(53,212,154,.15);color:#62e5b3}.status.thinking{background:rgba(255,180,92,.12);color:#ffc47e}.row-actions{display:flex;gap:6px}.action-btn{border:1px solid var(--border);background:#192437;color:#c5d0e4;width:31px;height:31px;border-radius:9px;display:grid;place-items:center}.action-btn svg{width:14px;height:14px}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:15px}.modal-overlay.active{display:flex}.modal{width:100%;max-width:570px;max-height:90vh;overflow-y:auto;background:#131c2c;border:1px solid rgba(255,255,255,.1);border-radius:23px;padding:25px;box-shadow:0 30px 100px rgba(0,0,0,.5);animation:appear .25s ease}.modal-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:23px}.modal-header h2{font-size:19px;margin:0}.modal-close{width:34px;height:34px;border:1px solid var(--border);background:#202a3c;color:white;border-radius:10px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 13px}.full{grid-column:1/-1}.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:17px;border-top:1px solid var(--border)}.form-error{color:#ff8293;font-size:12px;margin-top:10px}.reminder-card{display:flex;align-items:center;gap:12px;padding:14px;background:#151f30;border:1px solid var(--border);border-radius:13px;margin-bottom:10px}.reminder-card.done{opacity:.5}.reminder-card input{accent-color:#6685ff}.reminder-info{flex:1;min-width:0}.reminder-info strong{display:block;font-size:12px}.reminder-info span{font-size:10px;color:var(--muted)}.reminder-date{font-size:10px;color:#aab8d8}.integration-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.integration-card{background:#141e2e;border:1px solid var(--border);border-radius:17px;padding:20px}.integration-icon{width:43px;height:43px;border-radius:13px;background:rgba(102,133,255,.15);display:grid;place-items:center;font-size:20px;margin-bottom:15px}.integration-card h3{font-size:13px;margin-bottom:7px}.integration-card p{font-size:10px;color:var(--muted);line-height:1.6;min-height:32px}.integration-state{font-size:10px;color:var(--orange);margin-bottom:13px}.integration-state.connected{color:var(--green)}.automation-card{background:#141e2e;border:1px solid var(--border);padding:17px;border-radius:15px;margin-bottom:11px;display:flex;align-items:center;gap:13px}.automation-icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(102,133,255,.13);color:#9aafff;flex-shrink:0}.automation-info{flex:1;min-width:0}.automation-info strong{font-size:12px;display:block}.automation-info span{font-size:10px;color:var(--muted)}.toggle{appearance:none;width:38px;height:21px;border-radius:30px;background:#344158;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}.toggle:after{content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.toggle:checked{background:#5276f5}.toggle:checked:after{left:20px}.analytics-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.progress-row{margin-bottom:17px}.progress-top{display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px}.progress-track{height:8px;background:#253149;border-radius:20px;overflow:hidden}.progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#6685ff,#45d7e8)}.settings-section{margin-bottom:20px}.settings-section h3{font-size:14px;margin-bottom:18px}.settings-section p{font-size:11px;color:var(--muted);line-height:1.6}.detail-box{padding:13px;border:1px solid var(--border);background:#101827;border-radius:12px}.detail-box span{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}.detail-box strong{font-size:12px;overflow-wrap:anywhere}.toast-container{position:fixed;right:20px;bottom:20px;z-index:200;display:flex;flex-direction:column;gap:9px}.toast{background:#1b2a3e;border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:14px 18px;font-size:12px;box-shadow:0 10px 35px rgba(0,0,0,.3);animation:appear .25s ease;max-width:330px}.toast.error{border-color:rgba(255,102,125,.4)}.toast.success{border-color:rgba(53,212,154,.4)}
-@media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}.integration-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:760px){.sidebar{transform:translateX(-100%);transition:.3s;width:270px;box-shadow:20px 0 60px rgba(0,0,0,.4)}.sidebar.open{transform:translateX(0)}.main{margin-left:0;width:100%;padding:20px 15px 45px}.mobile-menu{display:grid}.topbar{margin-bottom:22px}.page-heading h1{font-size:21px}.top-actions .desktop-only{display:none}.hero{padding:23px}.hero h2{font-size:21px}.stats-grid{gap:10px}.stat-card{padding:15px}.stat-number{font-size:22px}.panel{padding:15px}.integration-grid,.analytics-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.login-card{padding:25px}}@media(max-width:390px){.stats-grid{grid-template-columns:1fr 1fr}.stat-number{font-size:19px}.stat-label{font-size:10px}}
+:root {
+  --bg:#080d18;
+  --panel:#101a2b;
+  --text:#f4f7ff;
+  --muted:#a8b4c9;
+  --blue:#6c8cff;
+  --cyan:#53d9e8;
+  --line:rgba(255,255,255,.1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ background:
+ radial-gradient(circle at 80% 10%,#142b50 0,transparent 32%),
+ radial-gradient(circle at 5% 55%,#10233b 0,transparent 28%),
+ var(--bg);
+ color:var(--text);
+ font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+ overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1160px,calc(100% - 40px));margin:auto}
+.nav{
+ height:82px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ border-bottom:1px solid var(--line);
+}
+.brand{font-size:25px;font-weight:850;letter-spacing:-1px}
+.brand span{color:var(--cyan)}
+.navlinks{display:flex;gap:28px;color:var(--muted);font-size:14px}
+.navlinks a:hover{color:white}
+.btn{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ padding:14px 21px;
+ border-radius:13px;
+ background:linear-gradient(110deg,var(--blue),#5274ed);
+ font-weight:750;
+ color:white;
+ box-shadow:0 12px 35px #5578ed38;
+ transition:.25s;
+ border:0;
+ cursor:pointer;
+}
+.btn:hover{transform:translateY(-3px);box-shadow:0 17px 40px #5578ed55}
+.btn.secondary{background:#ffffff0b;border:1px solid var(--line);box-shadow:none}
+.hero{
+ padding:90px 0 75px;
+ display:grid;
+ grid-template-columns:1.05fr .95fr;
+ gap:50px;
+ align-items:center;
+}
+.eyebrow{
+ display:inline-flex;
+ gap:9px;
+ align-items:center;
+ color:#a8c5ff;
+ background:#6c8cff18;
+ border:1px solid #6c8cff44;
+ padding:8px 13px;
+ border-radius:99px;
+ font-size:12px;
+ font-weight:750;
+ letter-spacing:.5px;
+}
+.dot{
+ width:7px;height:7px;border-radius:50%;
+ background:#56e3bb;
+ box-shadow:0 0 12px #56e3bb;
+}
+.hero h1{
+ font-size:clamp(42px,6vw,68px);
+ line-height:1.02;
+ letter-spacing:-3px;
+ margin:24px 0;
+}
+.gradient{
+ background:linear-gradient(100deg,#8ca8ff,#63e4e9);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
+}
+.lead{font-size:18px;line-height:1.7;color:var(--muted);max-width:570px}
+.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}
+.note{font-size:12px;color:#7f8da5;margin-top:18px}
+.visual{
+ position:relative;
+ min-height:430px;
+ display:grid;
+ place-items:center;
+ perspective:900px;
+}
+.orb{
+ position:absolute;
+ width:270px;height:270px;border-radius:50%;
+ background:radial-gradient(circle at 30% 25%,#a7c7ff,#5478f0 32%,#263d8d 62%,#111b36 78%);
+ box-shadow:inset -20px -25px 55px #050b20,0 0 100px #5578ed55;
+ animation:float 7s ease-in-out infinite;
+}
+.ring{
+ position:absolute;
+ width:390px;height:145px;
+ border:1px solid #70dce866;
+ border-radius:50%;
+ transform:rotate(-25deg);
+ animation:spin 15s linear infinite;
+}
+.ring:after{
+ content:"";
+ position:absolute;
+ width:13px;height:13px;border-radius:50%;
+ background:var(--cyan);
+ top:15px;left:45px;
+ box-shadow:0 0 25px var(--cyan);
+}
+.dash{
+ position:relative;
+ z-index:2;
+ width:min(390px,95%);
+ padding:22px;
+ border:1px solid #ffffff24;
+ border-radius:22px;
+ background:linear-gradient(145deg,#172943ef,#0d1729ef);
+ box-shadow:0 35px 90px #0009;
+ transform:rotateY(-10deg) rotateX(5deg);
+ backdrop-filter:blur(16px);
+}
+.dashhead{display:flex;justify-content:space-between;color:#c5d3eb;font-size:12px;margin-bottom:20px}
+.metric{font-size:30px;font-weight:850}
+.metric small{font-size:12px;color:#63e4b7;margin-left:8px}
+.bars{height:105px;display:flex;align-items:end;gap:9px;margin:20px 0}
+.bars i{
+ display:block;flex:1;border-radius:7px 7px 2px 2px;
+ background:linear-gradient(#69dfe9,#5b78f0);
+ animation:grow 1.2s ease-out both;
+}
+.bars i:nth-child(1){height:35%}
+.bars i:nth-child(2){height:55%}
+.bars i:nth-child(3){height:42%}
+.bars i:nth-child(4){height:72%}
+.bars i:nth-child(5){height:60%}
+.bars i:nth-child(6){height:88%}
+.bars i:nth-child(7){height:100%}
+.dashfoot{
+ display:flex;justify-content:space-between;
+ border-top:1px solid var(--line);
+ padding-top:14px;color:#9eacc3;font-size:11px;
+}
+section{padding:75px 0}
+.sectionhead{text-align:center;max-width:720px;margin:0 auto 42px}
+.sectionhead h2{font-size:clamp(30px,4vw,45px);letter-spacing:-1.6px;margin:0 0 14px}
+.sectionhead p{color:var(--muted);line-height:1.7;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.card{
+ padding:25px;
+ border:1px solid var(--line);
+ border-radius:20px;
+ background:linear-gradient(145deg,#ffffff0b,#ffffff04);
+ transition:.25s;
+}
+.card:hover{transform:translateY(-5px);border-color:#6c8cff70;background:#ffffff0d}
+.ico{
+ width:46px;height:46px;border-radius:14px;
+ display:grid;place-items:center;
+ background:linear-gradient(145deg,#6c8cff33,#53d9e822);
+ font-size:22px;margin-bottom:18px;
+}
+.card h3{margin:0 0 10px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.calcbox{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:30px;
+ padding:35px;
+ border:1px solid var(--line);
+ border-radius:25px;
+ background:linear-gradient(145deg,#14233b,#0d1728);
+}
+.calcbox h2{font-size:32px;letter-spacing:-1px;margin:0 0 12px}
+.calcbox p{color:var(--muted);line-height:1.65}
+.field{margin:20px 0}
+.field label{display:block;color:#c6d2e5;font-size:13px;margin-bottom:9px}
+.field input,.field select,.field textarea{
+ width:100%;
+ padding:14px 15px;
+ border-radius:12px;
+ border:1px solid var(--line);
+ background:#080f1d;
+ color:white;
+ font:inherit;
+ outline:none;
+}
+.field input:focus,.field textarea:focus{border-color:var(--blue)}
+.result{
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ align-items:flex-start;
+ padding:28px;
+ border-radius:20px;
+ background:#080f1d;
+ border:1px solid #6c8cff44;
+}
+.result span{color:var(--muted);font-size:13px}
+.result strong{font-size:clamp(32px,5vw,48px);letter-spacing:-2px;margin:12px 0;color:#78e1e6}
+.result small{color:#7f8da5;line-height:1.5}
+.cta{
+ padding:55px;
+ text-align:center;
+ border-radius:28px;
+ border:1px solid #718fff55;
+ background:radial-gradient(circle at 50% 0,#294b86 0,transparent 65%),#101c30;
+}
+.cta h2{font-size:clamp(30px,4vw,44px);margin:0 0 12px}
+.cta p{color:#c0cce0;margin:0 auto 25px;max-width:600px;line-height:1.7}
+.contactgrid{display:grid;grid-template-columns:.8fr 1.2fr;gap:35px;align-items:start}
+.contactgrid h2{font-size:38px;letter-spacing:-1.4px;margin:0 0 15px}
+.contactgrid p{color:var(--muted);line-height:1.7}
+.form{padding:27px;border:1px solid var(--line);border-radius:22px;background:#ffffff08}
+.form .field{margin:0 0 15px}
+.form button{width:100%;font-size:15px}
+.status{font-size:13px;color:#7ce6c2;margin-top:12px;min-height:18px}
+.footer{
+ border-top:1px solid var(--line);
+ padding:28px 0;
+ color:#8795ad;
+ font-size:12px;
+ display:flex;
+ justify-content:space-between;
+ gap:15px;
+ flex-wrap:wrap;
+}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(8deg)}}
+@keyframes spin{to{transform:rotate(335deg)}}
+@keyframes grow{from{height:0}to{}}
+@media(max-width:850px){
+ .hero{grid-template-columns:1fr;padding-top:65px}
+ .visual{min-height:350px}
+ .grid{grid-template-columns:1fr 1fr}
+ .calcbox,.contactgrid{grid-template-columns:1fr}
+ .navlinks{display:none}
+}
+@media(max-width:560px){
+ .wrap{width:min(100% - 28px,1160px)}
+ .nav{height:70px}
+ .nav .btn{padding:11px 14px;font-size:12px}
+ .hero h1{letter-spacing:-2px}
+ .visual{min-height:310px}
+ .orb{width:210px;height:210px}
+ .ring{width:290px}
+ .dash{width:95%;padding:17px}
+ .grid{grid-template-columns:1fr}
+ .calcbox{padding:22px}
+ .cta{padding:35px 20px}
+ section{padding:55px 0}
+}
 </style>
 </head>
 <body>
-<div class="background"><div class="orb one"></div><div class="orb two"></div></div>
-<div class="login-screen" id="loginScreen"><div class="login-card"><div class="logo"><div class="logo-icon"><i data-lucide="refresh-cw"></i></div>LeadBack</div><div class="login-title">С возвращением</div><p class="login-description">Войдите в свою систему управления заявками. Возвращайте потерянных клиентов и увеличивайте прибыль.</p><form id="loginForm"><div class="field"><label>Электронная почта</label><input class="input" id="email" type="email" placeholder="name@example.com" required></div><div class="field"><label>Пароль</label><input class="input" id="password" type="password" placeholder="Ваш пароль" required></div><button class="btn" id="loginButton" type="submit" style="width:100%;padding:15px">Войти в LeadBack</button><div class="login-error" id="loginError"></div></form><div class="login-footer">LEADBACK · SMART BUSINESS MANAGEMENT</div></div></div>
-<div class="app" id="app"><aside class="sidebar" id="sidebar"><div class="sidebar-logo"><div class="logo"><div class="logo-icon"><i data-lucide="refresh-cw"></i></div>LeadBack</div></div><div class="nav-label">Рабочее пространство</div><button class="nav-item active" data-page="dashboard"><i data-lucide="layout-dashboard"></i>Обзор</button><button class="nav-item" data-page="clients"><i data-lucide="users"></i>Все клиенты</button><button class="nav-item" data-page="lost"><i data-lucide="user-x"></i>Потерянные заявки</button><button class="nav-item" data-page="reminders"><i data-lucide="bell"></i>Напоминания</button><div class="nav-label">Управление</div><button class="nav-item" data-page="analytics"><i data-lucide="chart-no-axes-combined"></i>Аналитика</button><button class="nav-item" data-page="automations"><i data-lucide="workflow"></i>Автоматизации</button><button class="nav-item" data-page="integrations"><i data-lucide="plug"></i>Интеграции</button><div class="nav-label">Система</div><button class="nav-item" data-page="settings"><i data-lucide="settings"></i>Настройки</button><div class="sidebar-bottom"><div class="profile"><div class="avatar">LB</div><div class="profile-info"><strong id="userEmail">Пользователь</strong><span id="companyTag">Рабочее пространство</span></div><button class="icon-btn" id="logoutBtn" title="Выйти"><i data-lucide="log-out"></i></button></div></div></aside>
-<main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="icon-btn mobile-menu" id="mobileMenuBtn"><i data-lucide="menu"></i></button><div class="page-heading"><h1 id="pageTitle">Обзор</h1><p id="companyName">Ваша компания</p></div></div><div class="top-actions"><button class="icon-btn desktop-only" id="refreshBtn" title="Обновить"><i data-lucide="refresh-cw"></i></button><button class="btn" id="topAddLead"><i data-lucide="plus"></i> Новая заявка</button></div></header>
-<section class="page active" id="page-dashboard"><div class="hero"><div class="hero-content"><div class="hero-tag"><i data-lucide="sparkles"></i> Умное управление заявками</div><h2>Каждая потерянная заявка — это возможность заработать.</h2><p>Контролируйте клиентов, возвращайте потерянные сделки и не упускайте новые возможности.</p><button class="btn" id="heroAddLead">Добавить клиента <i data-lucide="arrow-up-right"></i></button></div></div><div class="stats-grid"><div class="stat-card"><div class="stat-top"><div class="stat-icon"><i data-lucide="users"></i></div><i data-lucide="trending-up" class="muted"></i></div><div class="stat-number" id="totalCount">0</div><div class="stat-label">Всего заявок</div><div class="stat-decoration"></div></div><div class="stat-card"><div class="stat-top"><div class="stat-icon"><i data-lucide="user-plus"></i></div><i data-lucide="activity" class="muted"></i></div><div class="stat-number" id="newCount">0</div><div class="stat-label">Новые заявки</div><div class="stat-decoration"></div></div><div class="stat-card"><div class="stat-top"><div class="stat-icon"><i data-lucide="user-x"></i></div><i data-lucide="alert-circle" class="muted"></i></div><div class="stat-number" id="lostCount">0</div><div class="stat-label">Потерянные заявки</div><div class="stat-decoration"></div></div><div class="stat-card"><div class="stat-top"><div class="stat-icon"><i data-lucide="refresh-cw"></i></div><i data-lucide="check-circle" class="muted"></i></div><div class="stat-number" id="returnedCount">0</div><div class="stat-label">Возвращённые клиенты</div><div class="stat-decoration"></div></div></div><div class="content-grid"><div class="panel"><div class="panel-header"><h3>Последние заявки</h3><span>Недавняя активность</span></div><div id="dashboardLeads" class="activity-list"><div class="empty">Заявки появятся здесь после добавления.</div></div></div><div class="panel"><div class="panel-header"><h3>Ближайшие напоминания</h3><span>Ваш план</span></div><div id="todayReminders"><div class="empty">Напоминаний пока нет.</div></div></div></div></section>
-<section class="page" id="page-clients"><div class="panel"><div class="toolbar"><div class="toolbar-left"><input class="input search" id="leadSearch" placeholder="Поиск по имени или телефону..."><select class="select filter" id="statusFilter"><option value="">Все статусы</option><option value="new">Новая</option><option value="in_progress">В работе</option><option value="thinking">Думает</option><option value="lost">Потеряна</option><option value="returned">Возвращена</option><option value="sold">Продана</option></select></div><button class="btn" id="addClientBtn"><i data-lucide="plus"></i> Добавить</button></div><div class="table-wrap"><table><thead><tr><th>Клиент</th><th>Телефон</th><th>Источник</th><th>Статус</th><th>Сумма</th><th>Действия</th></tr></thead><tbody id="clientsList"><tr><td colspan="6" class="empty">Загрузка...</td></tr></tbody></table></div></div></section>
-<section class="page" id="page-lost"><div class="hero"><div class="hero-content"><div class="hero-tag"><i data-lucide="target"></i> Возможность восстановления</div><h2>Верните клиентов, которые не купили.</h2><p>Работайте с потерянными заявками, фиксируйте причины отказа и возвращайте потенциальную выручку.</p></div></div><div class="panel"><div class="panel-header"><h3>Потерянные заявки</h3><span id="lostTotalLabel">0 клиентов</span></div><div class="table-wrap"><table><thead><tr><th>Клиент</th><th>Телефон</th><th>Причина</th><th>Сумма</th><th>Действия</th></tr></thead><tbody id="lostList"><tr><td colspan="5" class="empty">Пока нет потерянных заявок.</td></tr></tbody></table></div></div></section>
-<section class="page" id="page-reminders"><div class="toolbar"><div><h2 style="font-size:18px;margin:0">Мои напоминания</h2><p class="muted small">Контролируйте следующие контакты с клиентами.</p></div><button class="btn" id="newReminderBtn"><i data-lucide="plus"></i> Создать</button></div><div class="panel"><div id="reminderList"><div class="empty">Напоминаний пока нет.</div></div></div></section>
-<section class="page" id="page-analytics"><div class="stats-grid"><div class="stat-card"><div class="stat-icon"><i data-lucide="wallet"></i></div><div class="stat-number" id="revenueCount">0 ₽</div><div class="stat-label">Потенциальная сумма</div></div><div class="stat-card"><div class="stat-icon"><i data-lucide="shopping-bag"></i></div><div class="stat-number" id="soldCount">0</div><div class="stat-label">Проданные заявки</div></div><div class="stat-card"><div class="stat-icon"><i data-lucide="percent"></i></div><div class="stat-number" id="conversionRate">0%</div><div class="stat-label">Конверсия в продажу</div></div><div class="stat-card"><div class="stat-icon"><i data-lucide="refresh-ccw"></i></div><div class="stat-number" id="recoveryRate">0%</div><div class="stat-label">Возврат клиентов</div></div></div><div class="analytics-grid"><div class="panel"><div class="panel-header"><h3>Статусы заявок</h3></div><div id="analyticsStats"></div></div><div class="panel"><div class="panel-header"><h3>Показатели бизнеса</h3></div><div id="analyticsDetails"></div></div></div></section>
-<section class="page" id="page-automations"><div class="hero"><div class="hero-content"><div class="hero-tag"><i data-lucide="workflow"></i> Автоматизация процессов</div><h2>Пусть система сама напоминает о клиентах.</h2><p>Настройте правила, чтобы не забывать о потерянных заявках и просроченных контактах.</p><button class="btn" id="addAutomationBtn"><i data-lucide="plus"></i> Новое правило</button></div></div><div class="panel"><div class="panel-header"><h3>Правила автоматизации</h3><span>Управление процессами</span></div><div id="automationList"><div class="empty">Правил пока нет.</div></div></div></section>
-<section class="page" id="page-integrations"><div class="panel" style="margin-bottom:18px"><h3 style="font-size:15px">Подключите источники заявок</h3><p class="muted small">Интеграции подключаются отдельно. Не вводите секретные ключи в публичные поля сайта.</p></div><div class="integration-grid"><div class="integration-card"><div class="integration-icon">🌐</div><h3>Сайт</h3><p>Приём заявок с формы вашего сайта.</p><div class="integration-state">Требуется настройка</div><button class="btn secondary small-btn" disabled>Скоро</button></div><div class="integration-card"><div class="integration-icon">✈️</div><h3>Telegram</h3><p>Получение заявок через Telegram-бота.</p><div class="integration-state">Отложено до финального этапа</div><button class="btn secondary small-btn" disabled>Скоро</button></div><div class="integration-card"><div class="integration-icon">📝</div><h3>Ручное добавление</h3><p>Добавляйте заявки самостоятельно.</p><div class="integration-state connected">Доступно</div><button class="btn small-btn" id="integrationAddLead">Добавить</button></div></div></section>
-<section class="page" id="page-settings"><div class="panel"><div class="settings-section"><h3>Настройки компании</h3><p>Изменения будут сохранены в вашей организации.</p></div><form id="settingsForm"><div class="field"><label>Название компании</label><input class="input" id="settingCompanyName" required></div><div class="form-grid"><div class="field"><label>Рынок</label><select class="select" id="settingMarket"><option value="both">Россия и Эстония</option><option value="ru">Россия</option><option value="ee">Эстония</option></select></div><div class="field"><label>Валюта</label><select class="select" id="settingCurrency"><option value="RUB">RUB — рубль</option><option value="EUR">EUR — евро</option></select></div></div><button class="btn" type="submit">Сохранить настройки</button><div class="form-error" id="settingsError"></div></form></div></section>
-</main></div>
-<div class="modal-overlay" id="leadModal"><div class="modal"><div class="modal-header"><h2 id="leadModalTitle">Новая заявка</h2><button class="modal-close" data-close="leadModal">✕</button></div><form id="leadForm"><input type="hidden" id="leadId"><div class="form-grid"><div class="field full"><label>Имя клиента *</label><input class="input" id="fName" required placeholder="Имя и фамилия"></div><div class="field"><label>Телефон</label><input class="input" id="fPhone" placeholder="+7..."></div><div class="field"><label>Email</label><input class="input" id="fEmail" type="email" placeholder="client@mail.ru"></div><div class="field"><label>Источник</label><select class="select" id="fSource"><option value="website">Сайт</option><option value="telegram">Telegram</option><option value="avito">Авито</option><option value="phone">Телефон</option><option value="manual">Вручную</option><option value="other">Другое</option></select></div><div class="field"><label>Статус</label><select class="select" id="fStatus"><option value="new">Новая</option><option value="in_progress">В работе</option><option value="thinking">Думает</option><option value="lost">Потеряна</option><option value="returned">Возвращена</option><option value="sold">Продана</option></select></div><div class="field"><label>Потенциальная сумма</label><input class="input" id="fValue" type="number" min="0" placeholder="0"></div><div class="field"><label>Причина потери</label><input class="input" id="fLostReason" placeholder="Например, высокая цена"></div><div class="field full"><label>Описание заявки</label><textarea class="textarea" id="fDescription" placeholder="Что нужно клиенту?"></textarea></div><div class="field full"><label>Заметки</label><textarea class="textarea" id="fNotes" placeholder="Дополнительная информация"></textarea></div></div><div class="form-error" id="leadFormError"></div><div class="modal-footer"><button type="button" class="btn danger hidden" id="deleteLeadBtn">Удалить</button><button type="button" class="btn secondary" data-close="leadModal">Отмена</button><button type="submit" class="btn" id="saveLeadBtn">Сохранить</button></div></form></div></div>
-<div class="modal-overlay" id="reminderModal"><div class="modal"><div class="modal-header"><h2>Новое напоминание</h2><button class="modal-close" data-close="reminderModal">✕</button></div><form id="reminderForm"><div class="field"><label>Название *</label><input class="input" id="reminderTitle" required placeholder="Позвонить клиенту"></div><div class="field"><label>Дата и время *</label><input class="input" id="reminderDate" type="datetime-local" required></div><div class="field"><label>Клиент</label><select class="select" id="reminderLead"><option value="">Без привязки к клиенту</option></select></div><div class="form-error" id="reminderError"></div><div class="modal-footer"><button type="button" class="btn secondary" data-close="reminderModal">Отмена</button><button type="submit" class="btn">Создать</button></div></form></div></div>
-<div class="modal-overlay" id="automationModal"><div class="modal"><div class="modal-header"><h2>Правило автоматизации</h2><button class="modal-close" data-close="automationModal">✕</button></div><form id="automationForm"><input type="hidden" id="ruleId"><div class="field"><label>Название правила</label><input class="input" id="ruleName" required placeholder="Напомнить о потерянном клиенте"></div><div class="field"><label>Когда запускать</label><select class="select" id="ruleTrigger"><option value="lead_lost">После потери заявки</option><option value="no_contact">Если давно не было контакта</option></select></div><div class="field"><label>Задержка, часов</label><input class="input" id="ruleDelay" type="number" min="0" value="24"></div><div class="field"><label>Действие</label><select class="select" id="ruleAction"><option value="create_reminder">Создать напоминание</option></select></div><div class="field"><label>Дополнительный текст</label><textarea class="textarea" id="ruleMessage" placeholder="Свяжитесь с клиентом повторно"></textarea></div><div class="field"><label><input type="checkbox" id="ruleEnabled" checked> Правило активно</label></div><div class="form-error" id="automationError"></div><div class="modal-footer"><button type="button" class="btn secondary" data-close="automationModal">Отмена</button><button type="submit" class="btn">Сохранить правило</button></div></form></div></div>
-<div class="toast-container" id="toastContainer"></div>
-<script>
-'use strict';
-const SUPABASE_URL="https://mvomdcqfcqtvcbqtstau.supabase.co";
-const SUPABASE_KEY="sb_publishable_0ivKSb_PEj3vPfw_Cs_BcA_rZICD0SV";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,currentOrg=null,leads=[],reminders=[],automationRules=[],activities=[],currentPage="dashboard";
-const $=id=>document.getElementById(id);
-function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));}
-function money(value){const currency=currentOrg?.currency||"RUB";return new Intl.NumberFormat("ru-RU",{maximumFractionDigits:0}).format(Number(value||0))+(currency==="EUR"?" €":" ₽");}
-function dateFormat(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});}
-function notify(message,type="success"){const box=$("toastContainer"),el=document.createElement("div");el.className="toast "+type;el.textContent=message;box.appendChild(el);setTimeout(()=>el.remove(),4000);}
-function showError(id,message){const el=$(id);if(el)el.textContent=message||"";}
-function setText(id,value){const el=$(id);if(el)el.textContent=value;}
-function statusName(s){return({new:"Новая",in_progress:"В работе",thinking:"Думает",lost:"Потеряна",returned:"Возвращена",sold:"Продана"})[s]||s||"—";}
-function statusClass(s){return["new","in_progress","thinking","lost","returned","sold"].includes(s)?s:"";}
-function sourceName(s){return({website:"Сайт",telegram:"Telegram",avito:"Авито",phone:"Телефон",manual:"Вручную",other:"Другое"})[s]||s||"—";}
-function emptyRow(cols,msg){return `<tr><td colspan="${cols}" class="empty">${escapeHTML(msg)}</td></tr>`;}
-function refreshIcons(){if(window.lucide)window.lucide.createIcons();}
-function openModal(id){$(id)?.classList.add("active");}
-function closeModal(id){$(id)?.classList.remove("active");}
-function getOrgId(){return currentOrg?.id;}
-async function login(event){event.preventDefault();const email=$("email").value.trim(),password=$("password").value,button=$("loginButton");button.disabled=true;button.textContent="Входим...";showError("loginError","");try{const{data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;await startApp();}catch(e){showError("loginError",e.message||"Ошибка входа");}finally{button.disabled=false;button.textContent="Войти в LeadBack";}}
-async function logout(){await db.auth.signOut();currentUser=null;currentOrg=null;leads=[];reminders=[];automationRules=[];activities=[];$("app").classList.remove("active");$("loginScreen").style.display="flex";$("password").value="";showError("loginError","");}
-async function loadCompany(){const{data:m,error}=await db.from("memberships").select("organization_id, role").eq("user_id",currentUser.id).limit(1).maybeSingle();if(error)throw error;if(!m)throw new Error("Для аккаунта не найдена компания. Проверьте таблицу memberships.");const{data:org,error:oe}=await db.from("organizations").select("*").eq("id",m.organization_id).single();if(oe)throw oe;currentOrg=org;setText("companyName",org.name||"Моя компания");setText("companyTag",org.name||"Рабочее пространство");setText("userEmail",currentUser.email||"Пользователь");$("settingCompanyName").value=org.name||"";$("settingMarket").value=org.market||"both";$("settingCurrency").value=org.currency||"RUB";}
-async function loadLeads(){const{data,error}=await db.from("leads").select("*").eq("organization_id",getOrgId()).order("created_at",{ascending:false});if(error)throw error;leads=data||[];}
-async function loadReminders(){const{data,error}=await db.from("reminders").select("*").eq("organization_id",getOrgId()).order("due_at",{ascending:true});if(error)throw error;reminders=data||[];}
-async function loadAutomationRules(){const{data,error}=await db.from("automation_rules").select("*").eq("organization_id",getOrgId()).order("created_at",{ascending:false});if(error){console.warn("Automation rules:",error.message);automationRules=[];return;}automationRules=data||[];}
-async function loadActivities(){const{data,error}=await db.from("lead_activities").select("*").eq("organization_id",getOrgId()).order("created_at",{ascending:false}).limit(10);if(error){console.warn("Activities:",error.message);activities=[];return;}activities=data||[];}
-async function refreshAll(){try{await Promise.all([loadLeads(),loadReminders(),loadAutomationRules(),loadActivities()]);renderAll();}catch(e){notify("Ошибка загрузки: "+e.message,"error");console.error(e);}}
-async function startApp(){try{if(!currentUser){const{data}=await db.auth.getUser();currentUser=data.user;}if(!currentUser){$("loginScreen").style.display="flex";$("app").classList.remove("active");return;}await loadCompany();$("loginScreen").style.display="none";$("app").classList.add("active");await refreshAll();navigate("dashboard");refreshIcons();}catch(e){console.error(e);$("loginScreen").style.display="flex";$("app").classList.remove("active");showError("loginError",e.message||"Не удалось открыть приложение");}}
-function renderAll(){renderDashboard();renderClients();renderLost();renderReminders();renderAnalytics();renderAutomations();refreshIcons();}
-function renderDashboard(){const total=leads.length,fresh=leads.filter(l=>l.status==="new").length,lost=leads.filter(l=>l.status==="lost").length,returned=leads.filter(l=>l.status==="returned").length,sold=leads.filter(l=>l.status==="sold").length;setText("totalCount",total);setText("newCount",fresh);setText("lostCount",lost);setText("returnedCount",returned);setText("soldCount",sold);setText("revenueCount",money(leads.reduce((s,l)=>s+Number(l.estimated_value||0),0)));const box=$("dashboardLeads");box.innerHTML=leads.length?leads.slice(0,6).map(l=>`<div class="activity-row"><div class="activity-dot"></div><div class="activity-text"><strong>${escapeHTML(l.name)}</strong><span>${escapeHTML(l.phone||"Телефон не указан")} · ${escapeHTML(statusName(l.status))}</span></div><button class="action-btn" onclick="editLead('${l.id}')" title="Открыть"><i data-lucide="arrow-up-right"></i></button></div>`).join(""):`<div class="empty">Заявок пока нет. Добавьте первую заявку.</div>`;const upcoming=reminders.filter(r=>!r.completed).slice(0,5);$("todayReminders").innerHTML=upcoming.length?upcoming.map(r=>`<div class="reminder-card"><div class="reminder-info"><strong>${escapeHTML(r.title)}</strong><span>${dateFormat(r.due_at)}</span></div></div>`).join(""):`<div class="empty">Нет активных напоминаний.</div>`;}
-function renderClients(){const search=($("leadSearch").value||"").toLowerCase(),filter=$("statusFilter").value;const filtered=leads.filter(l=>`${l.name||""} ${l.phone||""} ${l.email||""}`.toLowerCase().includes(search)&&(!filter||l.status===filter));$("clientsList").innerHTML=filtered.length?filtered.map(l=>`<tr><td><div class="client-name">${escapeHTML(l.name)}</div><div class="client-sub">${escapeHTML(l.email||"Email не указан")}</div></td><td>${escapeHTML(l.phone||"—")}</td><td>${escapeHTML(sourceName(l.source))}</td><td><span class="status ${statusClass(l.status)}">${escapeHTML(statusName(l.status))}</span></td><td>${money(l.estimated_value)}</td><td><div class="row-actions"><button class="action-btn" onclick="editLead('${l.id}')" title="Редактировать"><i data-lucide="pencil"></i></button><button class="action-btn" onclick="quickReturn('${l.id}')" title="Вернуть клиента"><i data-lucide="refresh-cw"></i></button></div></td></tr>`).join(""):emptyRow(6,"Клиенты не найдены.");refreshIcons();}
-function renderLost(){const lost=leads.filter(l=>l.status==="lost");setText("lostTotalLabel",lost.length+" клиентов");$("lostList").innerHTML=lost.length?lost.map(l=>`<tr><td><div class="client-name">${escapeHTML(l.name)}</div><div class="client-sub">${dateFormat(l.lost_at||l.updated_at)}</div></td><td>${escapeHTML(l.phone||"—")}</td><td>${escapeHTML(l.lost_reason||"Не указана")}</td><td>${money(l.estimated_value)}</td><td><div class="row-actions"><button class="action-btn" onclick="quickReturn('${l.id}')" title="Вернуть"><i data-lucide="refresh-cw"></i></button><button class="action-btn" onclick="editLead('${l.id}')" title="Открыть"><i data-lucide="pencil"></i></button></div></td></tr>`).join(""):emptyRow(5,"Потерянных заявок пока нет.");refreshIcons();}
-function resetLeadForm(){$("leadForm").reset();$("leadId").value="";$("leadModalTitle").textContent="Новая заявка";$("deleteLeadBtn").classList.add("hidden");showError("leadFormError","");}
-function addLead(){resetLeadForm();openModal("leadModal");}
-function editLead(id){const l=leads.find(x=>x.id===id);if(!l)return;resetLeadForm();$("leadId").value=l.id;$("fName").value=l.name||"";$("fPhone").value=l.phone||"";$("fEmail").value=l.email||"";$("fSource").value=l.source||"manual";$("fStatus").value=l.status||"new";$("fValue").value=l.estimated_value||"";$("fLostReason").value=l.lost_reason||"";$("fDescription").value=l.description||"";$("fNotes").value=l.notes||"";$("leadModalTitle").textContent="Редактировать заявку";$("deleteLeadBtn").classList.remove("hidden");openModal("leadModal");}
-async function writeActivity(leadId,type,description){try{const{error}=await db.from("lead_activities").insert({organization_id:getOrgId(),lead_id:leadId,user_id:currentUser.id,activity_type:type,description});if(error)console.warn("Не удалось записать историю:",error.message);}catch(e){console.warn(e);}}
-async function saveLead(event){event.preventDefault();const id=$("leadId").value,old=leads.find(l=>l.id===id);const payload={organization_id:getOrgId(),name:$("fName").value.trim(),phone:$("fPhone").value.trim()||null,email:$("fEmail").value.trim()||null,source:$("fSource").value,status:$("fStatus").value,estimated_value:Number($("fValue").value||0),lost_reason:$("fLostReason").value.trim()||null,description:$("fDescription").value.trim()||null,notes:$("fNotes").value.trim()||null,currency:currentOrg.currency||"RUB",updated_at:new Date().toISOString()};if(payload.status==="lost"&&old?.status!=="lost")payload.lost_at=new Date().toISOString();if(payload.status!=="lost")payload.lost_at=null;try{$("saveLeadBtn").disabled=true;$("saveLeadBtn").textContent="Сохраняем...";let result;if(id){result=await db.from("leads").update(payload).eq("id",id).eq("organization_id",getOrgId());}else{result=await db.from("leads").insert(payload).select("id").single();}if(result.error)throw result.error;const leadId=id||result.data?.id;if(leadId)await writeActivity(leadId,id?"lead_updated":"lead_created",id?"Данные заявки обновлены":"Создана новая заявка");closeModal("leadModal");await refreshAll();notify(id?"Заявка обновлена":"Заявка добавлена");}catch(e){showError("leadFormError",e.message);}finally{$("saveLeadBtn").disabled=false;$("saveLeadBtn").textContent="Сохранить";}}
-async function deleteLead(){const id=$("leadId").value;if(!id||!confirm("Удалить эту заявку?"))return;const{error}=await db.from("leads").delete().eq("id",id).eq("organization_id",getOrgId());if(error){notify(error.message,"error");return;}closeModal("leadModal");await refreshAll();notify("Заявка удалена");}
-async function quickReturn(id){const{error}=await db.from("leads").update({status:"returned",lost_at:null,last_contact_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id).eq("organization_id",getOrgId());if(error){notify(error.message,"error");return;}await refreshAll();notify("Клиент возвращён");}
-function renderReminders(){const list=$("reminderList");list.innerHTML=reminders.length?reminders.map(r=>`<div class="reminder-card ${r.completed?"done":""}"><input type="checkbox" ${r.completed?"checked":""} onchange="completeReminder('${r.id}',this.checked)"><div class="reminder-info"><strong>${escapeHTML(r.title)}</strong><span>${escapeHTML(leads.find(l=>l.id===r.lead_id)?.name||"Общее напоминание")}</span></div><div class="reminder-date">${dateFormat(r.due_at)}</div><button class="action-btn" onclick="deleteReminder('${r.id}')" title="Удалить"><i data-lucide="trash-2"></i></button></div>`).join(""):`<div class="empty">Напоминаний пока нет. Создайте первое напоминание.</div>`;$("reminderLead").innerHTML=`<option value="">Без привязки к клиенту</option>`+leads.map(l=>`<option value="${l.id}">${escapeHTML(l.name)}</option>`).join("");refreshIcons();}
-function newReminder(){$("reminderForm").reset();showError("reminderError","");const d=new Date(Date.now()+3600000);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$("reminderDate").value=d.toISOString().slice(0,16);openModal("reminderModal");}
-async function saveReminder(event){event.preventDefault();try{const payload={organization_id:getOrgId(),user_id:currentUser.id,lead_id:$("reminderLead").value||null,title:$("reminderTitle").value.trim(),due_at:new Date($("reminderDate").value).toISOString(),completed:false};const{error}=await db.from("reminders").insert(payload);if(error)throw error;closeModal("reminderModal");await refreshAll();notify("Напоминание создано");}catch(e){showError("reminderError",e.message);}}
-async function completeReminder(id,checked){const{error}=await db.from("reminders").update({completed:checked}).eq("id",id).eq("organization_id",getOrgId());if(error){notify(error.message,"error");return;}await refreshAll();}
-async function deleteReminder(id){if(!confirm("Удалить напоминание?"))return;const{error}=await db.from("reminders").delete().eq("id",id).eq("organization_id",getOrgId());if(error){notify(error.message,"error");return;}await refreshAll();notify("Напоминание удалено");}
-function renderAnalytics(){const total=leads.length,sold=leads.filter(l=>l.status==="sold").length,returned=leads.filter(l=>l.status==="returned").length,lost=leads.filter(l=>l.status==="lost").length,value=leads.reduce((s,l)=>s+Number(l.estimated_value||0),0);setText("conversionRate",(total?Math.round(sold/total*100):0)+"%");setText("recoveryRate",(total?Math.round(returned/total*100):0)+"%");setText("analyticsTotal",total);setText("analyticsLost",lost);setText("analyticsReturned",returned);setText("analyticsSold",sold);const stats=[["Новые",leads.filter(l=>l.status==="new").length],["В работе",leads.filter(l=>l.status==="in_progress").length],["Думают",leads.filter(l=>l.status==="thinking").length],["Потеряны",lost],["Возвращены",returned],["Проданы",sold]];$("analyticsStats").innerHTML=stats.map(([name,count])=>`<div class="progress-row"><div class="progress-top"><span>${name}</span><strong>${count}</strong></div><div class="progress-track"><div class="progress-fill" style="width:${total?count/total*100:0}%"></div></div></div>`).join("");$("analyticsDetails").innerHTML=`<div class="detail-box" style="margin-bottom:10px"><span>Общая потенциальная стоимость заявок</span><strong>${money(value)}</strong></div><div class="detail-box" style="margin-bottom:10px"><span>Средняя стоимость заявки</span><strong>${money(total?value/total:0)}</strong></div><div class="detail-box"><span>Активные напоминания</span><strong>${reminders.filter(r=>!r.completed).length}</strong></div>`;}
-function renderAutomations(){const list=$("automationList");list.innerHTML=automationRules.length?automationRules.map(r=>`<div class="automation-card"><div class="automation-icon"><i data-lucide="workflow"></i></div><div class="automation-info"><strong>${escapeHTML(r.name)}</strong><span>${r.trigger_type==="lead_lost"?"После потери заявки":"Нет контакта"} · ${r.delay_hours} ч. · Создать напоминание</span></div><input class="toggle" type="checkbox" ${r.enabled?"checked":""} onchange="toggleAutomation('${r.id}',this.checked)"><button class="action-btn" onclick="editAutomation('${r.id}')"><i data-lucide="pencil"></i></button><button class="action-btn" onclick="deleteAutomation('${r.id}')"><i data-lucide="trash-2"></i></button></div>`).join(""):`<div class="empty">Правил пока нет. Создайте первое правило автоматизации.</div>`;refreshIcons();}
-function newAutomation(){$("automationForm").reset();$("ruleId").value="";$("ruleDelay").value=24;$("ruleEnabled").checked=true;showError("automationError","");openModal("automationModal");}
-function editAutomation(id){const r=automationRules.find(x=>x.id===id);if(!r)return;$("ruleId").value=r.id;$("ruleName").value=r.name||"";$("ruleTrigger").value=r.trigger_type||"lead_lost";$("ruleDelay").value=r.delay_hours??24;$("ruleAction").value=r.action_type||"create_reminder";$("ruleMessage").value=r.message_template||"";$("ruleEnabled").checked=!!r.enabled;showError("automationError","");openModal("automationModal");}
-async function saveAutomation(event){event.preventDefault();const id=$("ruleId").value,payload={organization_id:getOrgId(),name:$("ruleName").value.trim(),trigger_type:$("ruleTrigger").value,delay_hours:Number($("ruleDelay").value||0),action_type:$("ruleAction").value,message_template:$("ruleMessage").value.trim()||null,enabled:$("ruleEnabled").checked};try{let result=id?await db.from("automation_rules").update(payload).eq("id",id).eq("organization_id",getOrgId()):await db.from("automation_rules").insert(payload);if(result.error)throw result.error;closeModal("automationModal");await refreshAll();notify("Правило сохранено");}catch(e){showError("automationError",e.message);}}
-async function toggleAutomation(id,enabled){const{error}=await db.from("automation_rules").update({enabled}).eq("id",id).eq("organization_id",getOrgId());if(error){notify(error.message,"error");await loadAutomationRules();renderAutomations();return;}await loadAutomationRules();renderAutomations();}
-async function deleteAutomation(id){if(!confirm("Удалить правило автоматизации?"))return;const{error}=await db.from("automation_rules").delete().eq("id",id).eq("organization_id",getOrgId());if(error){notify(error.message,"error");return;}await refreshAll();notify("Правило удалено");}
-async function saveSettings(event){event.preventDefault();const name=$("settingCompanyName").value.trim(),market=$("settingMarket").value,currency=$("settingCurrency").value;try{const{data,error}=await db.from("organizations").update({name,market,currency}).eq("id",getOrgId()).select().single();if(error)throw error;currentOrg=data;setText("companyName",data.name);setText("companyTag",data.name);notify("Настройки сохранены");renderAll();}catch(e){showError("settingsError",e.message);}}
-const pageNames={dashboard:"Обзор",clients:"Все клиенты",lost:"Потерянные заявки",reminders:"Напоминания",analytics:"Аналитика",automations:"Автоматизации",integrations:"Интеграции",settings:"Настройки"};
-function navigate(page){if(!pageNames[page])return;currentPage=page;document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id==="page-"+page));document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.page===page));setText("pageTitle",pageNames[page]);$("sidebar").classList.remove("open");refreshIcons();}
-function initEvents(){$("loginForm").addEventListener("submit",login);$("logoutBtn").addEventListener("click",logout);["topAddLead","heroAddLead","addClientBtn","integrationAddLead"].forEach(id=>$(id).addEventListener("click",addLead));$("leadForm").addEventListener("submit",saveLead);$("deleteLeadBtn").addEventListener("click",deleteLead);$("newReminderBtn").addEventListener("click",newReminder);$("reminderForm").addEventListener("submit",saveReminder);$("addAutomationBtn").addEventListener("click",newAutomation);$("automationForm").addEventListener("submit",saveAutomation);$("settingsForm").addEventListener("submit",saveSettings);$("leadSearch").addEventListener("input",renderClients);$("statusFilter").addEventListener("change",renderClients);$("refreshBtn").addEventListener("click",async()=>{await refreshAll();notify("Данные обновлены");});$("mobileMenuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));document.querySelectorAll("[data-page]").forEach(el=>el.addEventListener("click",()=>navigate(el.dataset.page)));document.querySelectorAll("[data-close]").forEach(el=>el.addEventListener("click",()=>closeModal(el.dataset.close)));document.querySelectorAll(".modal-overlay").forEach(overlay=>overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.classList.remove("active");}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-overlay.active").forEach(m=>m.classList.remove("active"));});}
-async function init(){try{initEvents();refreshIcons();const{data,error}=await db.auth.getSession();if(error)throw error;if(data.session){currentUser=data.session.user;await startApp();}else{$("loginScreen").style.display="flex";}}catch(e){console.error("LeadBack initialization:",e);$("loginScreen").style.display="flex";showError("loginError","Ошибка запуска: "+e.message);}}
-init();
-</script>
+<header class="wrap nav">
+ <a class="brand" href="#">Lead<span>Back</span></a>
+ <nav class="navlinks">
+  <a href="#benefits">Возможности</a>
+  <a href="#calculator">Калькулятор</a>
+  <a href="#how">Как работает</a>
+ </nav>
+ <a class="btn" href="#contact">Попробовать</a>
+</header>
+
+<main>
+<div class="wrap hero">
+ <div>
+  <div class="eyebrow"><i class="dot"></i> УПРАВЛЕНИЕ КЛИЕНТАМИ И ЗАЯВКАМИ</div>
+  <h1>Не теряйте клиентов.<br><span class="gradient">Возвращайте продажи.</span></h1>
+  <p class="lead">LeadBack помогает собирать обращения в одном месте, вовремя связываться с клиентами и возвращать тех, кто пока не готов купить.</p>
+  <div class="actions">
+   <a class="btn" href="#contact">Запросить демонстрацию →</a>
+   <a class="btn secondary" href="#calculator">Рассчитать потери</a>
+  </div>
+  <div class="note">Для услуг, торговли, недвижимости, образования и любого бизнеса, который работает с заявками.</div>
+ </div>
+ <div class="visual">
+  <div class="orb"></div>
+  <div class="ring"></div>
+  <div class="dash">
+   <div class="dashhead"><span>LEADBACK ANALYTICS</span><span>● LIVE</span></div>
+   <div style="color:#9eacc3;font-size:12px">Возвращённые возможности</div>
+   <div class="metric">+28% <small>пример визуализации</small></div>
+   <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="dashfoot"><span>Заявки под контролем</span><span>Каждый контакт важен</span></div>
+  </div>
+ </div>
+</div>
+</main>
 </body>
 </html>
+
+<section id="benefits" class="wrap">
+ <div class="sectionhead">
+  <h2>Каждая заявка заслуживает <span class="gradient">второго шанса</span></h2>
+  <p>Клиент не всегда покупает с первого обращения. Важно не забыть о нём и вернуться к разговору вовремя.</p>
+ </div>
+
+ <div class="grid">
+  <article class="card">
+   <div class="ico">◎</div>
+   <h3>Все заявки в одном месте</h3>
+   <p>Собирайте обращения и храните историю общения, чтобы команда видела общую картину.</p>
+  </article>
+  <article class="card">
+   <div class="ico">↻</div>
+   <h3>Возврат клиентов</h3>
+   <p>Отмечайте тех, кто пока не готов купить, и планируйте повторный контакт.</p>
+  </article>
+  <article class="card">
+   <div class="ico">◷</div>
+   <h3>Напоминания вовремя</h3>
+   <p>Ставьте задачи и не забывайте перезвонить или написать потенциальному клиенту.</p>
+  </article>
+  <article class="card">
+   <div class="ico">▤</div>
+   <h3>Понятные статусы</h3>
+   <p>Отслеживайте путь заявки от первого обращения до сделки.</p>
+  </article>
+  <article class="card">
+   <div class="ico">⌁</div>
+   <h3>Контроль работы</h3>
+   <p>Видьте, какие обращения требуют внимания и где теряются возможности.</p>
+  </article>
+  <article class="card">
+   <div class="ico">↗</div>
+   <h3>Рост без хаоса</h3>
+   <p>Выстраивайте системную работу с клиентами вместо разрозненных заметок и таблиц.</p>
+  </article>
+ </div>
+</section>
+
+<section id="calculator" class="wrap">
+ <div class="calcbox">
+  <div>
+   <div class="eyebrow">БЫСТРЫЙ РАСЧЁТ</div>
+   <h2>Сколько выручки может оставаться без внимания?</h2>
+   <p>Укажите примерные показатели. Калькулятор покажет ориентировочную сумму потенциальных продаж, которые могут быть упущены. Это оценка, а не гарантия возврата.</p>
+
+   <div class="field">
+    <label for="leads">Заявок в месяц</label>
+    <input id="leads" type="number" min="0" value="100">
+   </div>
+   <div class="field">
+    <label for="lost">Не дошли до покупки, %</label>
+    <input id="lost" type="number" min="0" max="100" value="30">
+   </div>
+   <div class="field">
+    <label for="ticket">Средний чек, ₽</label>
+    <input id="ticket" type="number" min="0" value="15000">
+   </div>
+  </div>
+
+  <div class="result">
+   <span>Потенциальная выручка этих заявок</span>
+   <strong id="amount">450 000 ₽</strong>
+   <small>Расчёт: заявки × доля некупивших × средний чек. Не все такие заявки можно вернуть, но с ними можно системно работать.</small>
+  </div>
+ </div>
+</section>
+
+<section id="how" class="wrap">
+ <div class="sectionhead">
+  <h2>Просто начать. Легко контролировать.</h2>
+  <p>LeadBack помогает превратить работу с обращениями в понятный процесс.</p>
+ </div>
+
+ <div class="grid">
+  <article class="card">
+   <div class="ico">01</div>
+   <h3>Добавьте обращение</h3>
+   <p>Зафиксируйте контакт, источник и суть запроса клиента.</p>
+  </article>
+  <article class="card">
+   <div class="ico">02</div>
+   <h3>Запланируйте следующий шаг</h3>
+   <p>Укажите статус и напоминание о повторном контакте.</p>
+  </article>
+  <article class="card">
+   <div class="ico">03</div>
+   <h3>Вернитесь к клиенту</h3>
+   <p>Свяжитесь в подходящий момент и продолжите диалог.</p>
+  </article>
+ </div>
+</section>
+
+<section class="wrap">
+ <div class="cta">
+  <h2>Перестаньте терять контакт с клиентами</h2>
+  <p>Посмотрите, как LeadBack может помочь организовать работу с заявками именно в вашем бизнесе.</p>
+  <a class="btn" href="#contact">Получить демонстрацию →</a>
+ </div>
+</section>
+
+<section id="contact" class="wrap">
+ <div class="contactgrid">
+  <div>
+   <div class="eyebrow">СВЯЗАТЬСЯ С НАМИ</div>
+   <h2>Давайте обсудим ваш бизнес</h2>
+   <p>Оставьте контакты — команда LeadBack сможет связаться с вами и показать продукт.</p>
+   <p style="font-size:13px">
+    После подключения серверного обработчика заявки будут автоматически сохраняться в системе.
+   </p>
+  </div>
+
+  <form class="form" id="leadForm">
+   <div class="field">
+    <label for="name">Ваше имя</label>
+    <input id="name" name="name" placeholder="Как к вам обращаться" required>
+   </div>
+
+   <div class="field">
+    <label for="company">Компания</label>
+    <input id="company" name="company" placeholder="Название компании">
+   </div>
+
+   <div class="field">
+    <label for="phone">Телефон или Telegram</label>
+    <input id="phone" name="phone" placeholder="+7..." required>
+   </div>
+
+   <div class="field">
+    <label for="email">Электронная почта</label>
+    <input id="email" name="email" type="email" placeholder="name@company.com">
+   </div>
+
+   <button class="btn" type="submit">Отправить заявку</button>
+   <div class="status" id="formStatus" aria-live="polite"></div>
+  </form>
+ </div>
+</section>
+
+<footer class="wrap footer">
+ <a class="brand" href="#">Lead<span>Back</span></a>
+ <span>© 2026 LeadBack. Все права защищены.</span>
+ <span>Возвращайте клиентов. Развивайте бизнес.</span>
+</footer>
+
+<script>
+const leads = document.getElementById('leads');
+const lost = document.getElementById('lost');
+const ticket = document.getElementById('ticket');
+const amount = document.getElementById('amount');
+
+function calculate() {
+ const l = Math.max(0, Number(leads.value) || 0);
+ const p = Math.min(100, Math.max(0, Number(lost.value) || 0)) / 100;
+ const t = Math.max(0, Number(ticket.value) || 0);
+
+ amount.textContent =
+  Math.round(l * p * t).toLocaleString('ru-RU') + ' ₽';
+}
+
+[leads, lost, ticket].forEach(el => {
+ el.addEventListener('input', calculate);
+});
+
+document.getElementById('leadForm').addEventListener('submit', e => {
+ e.preventDefault();
+
+ document.getElementById('formStatus').textContent =
+  'Форма пока работает в демонстрационном режиме. Для приёма заявок нужно подключить обработчик.';
+});
+</script>
+
+</main>
+</body>
+</html>
+
