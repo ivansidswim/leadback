@@ -505,24 +505,24 @@ section{padding:75px 0}
   <form class="form" id="leadForm">
    <div class="field">
     <label for="name">Ваше имя</label>
-    <input id="name" name="name" placeholder="Как к вам обращаться" required>
+    <input id="name" name="name" maxlength="160" autocomplete="name" placeholder="Как к вам обращаться" required>
    </div>
 
    <div class="field">
     <label for="company">Компания</label>
-    <input id="company" name="company" placeholder="Название компании">
+    <input id="company" name="company" maxlength="160" autocomplete="organization" placeholder="Название компании">
    </div>
 
    <div class="field">
     <label for="phone">Телефон или Telegram</label>
-    <input id="phone" name="phone" placeholder="+7..." required>
+    <input id="phone" name="phone" maxlength="60" inputmode="tel" autocomplete="tel" placeholder="+7..." required>
    </div>
 
    <div class="field">
     <label for="email">Электронная почта</label>
-    <input id="email" name="email" type="email" placeholder="name@company.com">
+    <input id="email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="name@company.com">
    </div>
-
+   <div class="hp-field" aria-hidden="true"><label>Не заполняйте это поле<input name="website" tabindex="-1" autocomplete="off"></label></div>
    <button class="btn" type="submit">Отправить заявку</button>
    <div class="status" id="formStatus" aria-live="polite"></div>
   </form>
@@ -733,6 +733,12 @@ leadForm.addEventListener('submit', async (e) => {
   const button = leadForm.querySelector('button[type="submit"]');
 
   const formData = new FormData(leadForm);
+
+  if (String(formData.get('website') || '').trim()) {
+    status.textContent = 'Спасибо! Заявка успешно отправлена.';
+    leadForm.reset();
+    return;
+  }
 
   const data = {
     name: String(formData.get('name') || '').trim(),
