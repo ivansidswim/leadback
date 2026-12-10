@@ -594,7 +594,7 @@ section{padding:75px 0}
     <div id="crmApp" class="crm-hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
         <div><h3 style="margin:0 0 5px">Рабочее пространство</h3><div id="crmUser" class="note" style="margin:0"></div></div>
-        <div class="actions"><button class="btn secondary" id="crmRefresh" type="button">Обновить</button><button class="btn secondary" id="crmLogout" type="button">Выйти</button></div>
+        <div class="actions"><a class="crm-link" id="crmLanguage" href="/?lang=en#crm">English</a><button class="btn secondary" id="crmRefresh" type="button">Обновить</button><button class="btn secondary" id="crmLogout" type="button">Выйти</button></div>
       </div>
       <div id="crmNotice" class="crm-msg" role="status"></div>
       <div class="crm-stats">
@@ -828,14 +828,65 @@ leadForm.addEventListener('submit', async (e) => {
   const CRM_KEY = 'sb_publishable_0ivKSb_PEj3vPfw_Cs_BcA_rZICD0SV';
   const client = window.supabase.createClient(CRM_URL, CRM_KEY);
   const el = id => document.getElementById(id);
-  const stages = {new:'Новая',in_progress:'В работе',thinking:'Думает',returned:'Возвращён',won:'Успешно',lost:'Потеряна'};
+  const isEnglish=new URLSearchParams(window.location.search).get('lang')==='en';
+  const tr=(ru,en)=>isEnglish?en:ru;
+  const stages = isEnglish
+    ? {new:'New',in_progress:'In progress',thinking:'Considering',returned:'Returned',won:'Won',lost:'Lost'}
+    : {new:'Новая',in_progress:'В работе',thinking:'Думает',returned:'Возвращён',won:'Успешно',lost:'Потеряна'};
   let user=null,orgId=null,orgCurrency='EUR',rows=[],tasks=[],members=[],selectedLead=null;
 
   const say=(id,t)=>{if(el(id))el(id).textContent=t||''};
   const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const authMode=on=>{el('crmAuth').classList.toggle('crm-hidden',!on);el('crmApp').classList.toggle('crm-hidden',on)};
-  const dateText=v=>v?new Date(v).toLocaleString('ru-RU'):'—';
-  const memberLabel=id=>{const m=members.find(x=>String(x.user_id)===String(id));return m?(m.email||m.user_id):'Не назначен'};
+  const dateText=v=>v?new Date(v).toLocaleString(isEnglish?'en-GB':'ru-RU'):'—';
+  const memberLabel=id=>{const m=members.find(x=>String(x.user_id)===String(id));return m?(m.email||m.user_id):tr('Не назначен','Unassigned')};
+  function localizeCRM(){
+    if(!isEnglish)return;
+    const set=(selector,value)=>{const node=document.querySelector(selector);if(node)node.textContent=value};
+    const attr=(selector,name,value)=>{const node=document.querySelector(selector);if(node)node.setAttribute(name,value)};
+    set('#crm .sectionhead h2','LeadBack CRM');
+    set('#crm .sectionhead p','Manage customers, deals, tasks, contact history, analytics and your team in one workspace.');
+    set('#crmAuth h3','Sign in to CRM');
+    set('label[for="crmEmail"]','Email address');set('label[for="crmPassword"]','Password');
+    set('#crmLogin','Sign in');set('#crmSignup','Create account');set('#crmForgotPassword','Forgot password?');
+    set('#crmRefresh','Refresh');set('#crmLogout','Log out');set('#crmLanguage','Русский');
+    attr('#crmLanguage','href','/#crm');
+    set('.crm-stats .crm-stat:nth-child(1) small','Total leads');set('.crm-stats .crm-stat:nth-child(2) small','New');
+    set('.crm-stats .crm-stat:nth-child(3) small','In progress');set('.crm-stats .crm-stat:nth-child(4) small','Won deals');
+    const tabs=[['clients','Leads'],['pipeline','Pipeline'],['tasks','Tasks & reminders'],['analytics','Analytics'],['team','Team']];
+    tabs.forEach(([key,value])=>set('.crm-tab[data-tab="'+key+'"]',value));
+    attr('#crmSearch','placeholder','Search name, phone or email');
+    const filter={ '':'All statuses',new:'New',in_progress:'In progress',thinking:'Considering',returned:'Returned',won:'Won',lost:'Lost'};
+    [...el('crmFilter').options].forEach(o=>{if(Object.prototype.hasOwnProperty.call(filter,o.value))o.textContent=filter[o.value]});
+    set('#crmLeadForm h3','Add a lead');
+    [['crmLeadName','Name *'],['crmLeadPhone','Phone'],['crmLeadEmail','Email'],['crmLeadCompany','Company'],['crmLeadValue','Estimated value'],['crmLeadCurrency','Currency'],['crmLeadSource','Source'],['crmLeadDescription','Description / customer need']].forEach(([id,value])=>set('label[for="'+id+'"]',value));
+    attr('#crmLeadDescription','placeholder','Customer needs, budget, agreements…');
+    set('#crmSaveLead','Save lead');
+    [...document.querySelectorAll('#crmLeadsBody')].forEach(()=>{});
+    const th=['Customer','Contact','Owner','Status','Created','Actions'];
+    document.querySelectorAll('#crmTab-clients thead th').forEach((node,i)=>{if(th[i])node.textContent=th[i]});
+    set('#crmDetailTitle','Customer details');set('#crmCloseDetail','Close');
+    set('#crmEditLeadForm h4','Customer details');
+    [['crmEditName','Name *'],['crmEditPhone','Phone'],['crmEditEmail','Email'],['crmEditCompany','Company'],['crmEditValue','Estimated value'],['crmEditCurrency','Currency'],['crmEditSource','Source'],['crmEditStatus','Status'],['crmEditDescription','Description / customer need']].forEach(([id,value])=>set('label[for="'+id+'"]',value));
+    set('#crmEditLeadForm button[type="submit"]','Save changes');
+    set('label[for="crmNoteText"]','Note');attr('#crmNoteText','placeholder','Call summary, customer needs, agreements…');
+    set('#crmAddNote','Add note to history');set('#crmDetail .crm-grid label:not([for])','Assign owner');
+    set('#crmDetail h4:last-of-type','Contact history');
+    set('#crmTab-pipeline p','Move deals between stages using the status selector in the lead list.');
+    set('#crmTab-tasks .crm-panel h3','Create a task / reminder');
+    [['crmTaskTitle','Task title *'],['crmTaskLead','Lead'],['crmTaskDue','Due date *'],['crmTaskAssignee','Assigned to'],['crmTaskDescription','Description']].forEach(([id,value])=>set('label[for="'+id+'"]',value));
+    attr('#crmTaskTitle','placeholder','Call customer');attr('#crmTaskDescription','placeholder','What needs to be done?');
+    set('#crmTaskForm button[type="submit"]','Save reminder');
+    set('#crmTab-tasks > h3:nth-of-type(1)','Open tasks');set('#crmTab-tasks > h3:nth-of-type(2)','Completed');
+    set('#crmTab-analytics .crm-stat:nth-child(1) small','Won deal conversion');set('#crmTab-analytics .crm-stat:nth-child(2) small','Lost leads');set('#crmTab-analytics .crm-stat:nth-child(3) small','Overdue tasks');
+    set('#crmTab-analytics .crm-panel:nth-of-type(1) h3','Leads by stage');set('#crmTab-analytics .crm-panel:nth-of-type(2) h3','Results by owner');
+    set('#crmTab-team .crm-panel:nth-of-type(1) h3','Workspace members');
+    set('#crmTab-team .crm-panel:nth-of-type(1) p','This list shows users already added to this workspace. New members must be invited securely by an administrator.');
+    set('#crmTab-team .crm-panel:nth-of-type(2) h3','How to add a team member');
+    const steps=['In Supabase, open Authentication → Users and invite the person by email.','Copy their User ID.','Add a memberships row with their user_id, your organization_id and their role.','After sign-in, they will see workspace leads according to access policies.'];
+    document.querySelectorAll('#crmTab-team ol li').forEach((node,i)=>{if(steps[i])node.textContent=steps[i]});
+  }
+  localizeCRM();
   async function findOrg(){
     const {data,error}=await client.from('memberships').select('organization_id').eq('user_id',user.id).limit(1);
     if(error)throw new Error('Не удалось проверить доступ к организации: '+error.message);
