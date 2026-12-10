@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://leadback-ochre.vercel.app/sitemap.xml
