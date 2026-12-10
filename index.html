@@ -550,6 +550,12 @@ section{padding:75px 0}
       <div class="actions"><button class="btn" id="crmLogin" type="button">Войти</button><button class="btn secondary" id="crmSignup" type="button">Регистрация</button></div>
       <button class="crm-link" id="crmForgotPassword" type="button">Забыли пароль?</button>
       <div id="crmAuthMsg" class="crm-msg" aria-live="polite"></div>
+      <form id="crmRecoveryForm" class="crm-panel crm-hidden" style="margin-top:14px">
+        <h4 style="margin-top:0">Новый пароль</h4>
+        <label for="crmNewPassword">Пароль (не менее 8 символов)</label>
+        <input id="crmNewPassword" type="password" minlength="8" autocomplete="new-password" required>
+        <button class="btn" type="submit" style="margin-top:12px">Сохранить пароль</button>
+      </form>
     </div>
 
     <div id="crmApp" class="crm-hidden">
@@ -770,7 +776,7 @@ leadForm.addEventListener('submit', async (e) => {
   const client = window.supabase.createClient(CRM_URL, CRM_KEY);
   const el = id => document.getElementById(id);
   const stages = {new:'Новая',in_progress:'В работе',thinking:'Думает',returned:'Возвращён',won:'Успешно',lost:'Потеряна'};
-  let user=null,orgId=null,rows=[],tasks=[],members=[],selectedLead=null;
+  let user=null,orgId=null,orgCurrency='EUR',rows=[],tasks=[],members=[],selectedLead=null;
 
   const say=(id,t)=>{if(el(id))el(id).textContent=t||''};
   const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -782,6 +788,9 @@ leadForm.addEventListener('submit', async (e) => {
     if(error)throw new Error('Не удалось проверить доступ к организации: '+error.message);
     if(!data?.[0]?.organization_id)throw new Error('Для аккаунта не найдено рабочее пространство. Выйдите и войдите снова или обратитесь в поддержку.');
     orgId=data[0].organization_id;
+    const {data:settings}=await client.from('organization_settings').select('currency').eq('organization_id',orgId).maybeSingle();
+    orgCurrency=settings?.currency==='RUB'?'RUB':'EUR';
+    el('crmLeadCurrency').value=orgCurrency;
   }
   async function loadMembers(){
     const {data,error}=await client.from('memberships').select('*').eq('organization_id',orgId);
@@ -904,6 +913,17 @@ leadForm.addEventListener('submit', async (e) => {
     if(error){say('crmEditMsg','Не удалось сохранить: '+error.message);return;}
     const id=selectedLead.id;say('crmEditMsg','Изменения сохранены.');await load();await openLead(id);
   }
+  async function saveNewPassword(e){
+    e.preventDefault();
+    const password=el('crmNewPassword').value;
+    if(password.length<8){say('crmAuthMsg','Пароль должен содержать не менее 8 символов.');return;}
+    const {data,error}=await client.auth.updateUser({password});
+    if(error){say('crmAuthMsg','Не удалось изменить пароль: '+error.message);return;}
+    el('crmRecoveryForm').classList.add('crm-hidden');
+    el('crmNewPassword').value='';
+    say('crmAuthMsg','Пароль обновлён. Открываем CRM…');
+    if(data.user)await start(data.user);
+  }
   async function resetPassword(){
     const email=el('crmEmail').value.trim();
     if(!email){say('crmAuthMsg','Сначала введите email, на который зарегистрирован аккаунт.');el('crmEmail').focus();return;}
@@ -947,6 +967,7 @@ leadForm.addEventListener('submit', async (e) => {
   el('crmLogin').addEventListener('click',signIn);el('crmSignup').addEventListener('click',signUp);
   el('crmForgotPassword').addEventListener('click',resetPassword);
   el('crmEditLeadForm').addEventListener('submit',saveLeadEdits);
+  el('crmRecoveryForm').addEventListener('submit',saveNewPassword);
   el('crmLogout').addEventListener('click',async()=>{await client.auth.signOut();user=null;authMode(true);});
   el('crmRefresh').addEventListener('click',load);el('crmLeadForm').addEventListener('submit',addLead);
   el('crmSearch').addEventListener('input',render);el('crmFilter').addEventListener('change',render);
@@ -961,7 +982,10 @@ leadForm.addEventListener('submit', async (e) => {
   el('crmDoneTasks').addEventListener('click',e=>{if(e.target.dataset.taskDone)taskDone(e.target.dataset.taskDone);if(e.target.dataset.taskDelete)taskDelete(e.target.dataset.taskDelete);});
   document.querySelectorAll('.crm-tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
   client.auth.getSession().then(({data})=>{if(data.session)start(data.session.user);});
-  client.auth.onAuthStateChange((_event,session)=>{if(!session){user=null;authMode(true);}});
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'&&session){authMode(true);el('crmRecoveryForm').classList.remove('crm-hidden');say('crmAuthMsg','Введите новый пароль для аккаунта.');return;}
+    if(!session){user=null;orgId=null;authMode(true);el('crmRecoveryForm').classList.add('crm-hidden');}
+  });
 })();
 </script>
 
