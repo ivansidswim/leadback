@@ -10,4 +10,6 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url><loc>https://leadback-ochre.vercel.app/beauty/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://leadback-ochre.vercel.app/en/beauty/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
