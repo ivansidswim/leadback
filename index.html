@@ -294,6 +294,31 @@ section{padding:75px 0}
 .crm-hidden{display:none!important}
 @media(max-width:650px){.crm-shell{padding:17px}.crm-stats{grid-template-columns:repeat(2,1fr)}}
 
+
+/* LeadBack CRM расширение */
+.crm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.crm-tab{border:1px solid var(--line);background:#ffffff09;color:#dce7fa;padding:10px 14px;border-radius:10px;cursor:pointer}
+.crm-tab.active{background:#526fe8;color:#fff;border-color:#7890ff}
+.crm-panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:#ffffff06;margin:14px 0}
+.crm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.crm-panel input,.crm-panel select,.crm-panel textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#080f1d;color:white;font:inherit}
+.crm-panel textarea{min-height:75px}
+.crm-board{display:grid;grid-template-columns:repeat(4,minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.crm-lane{background:#080f1d;border:1px solid var(--line);border-radius:13px;padding:12px;min-height:130px}
+.crm-lane h4{margin:0 0 10px}
+.crm-lead-card{background:#17243a;border:1px solid var(--line);border-radius:10px;padding:11px;margin:8px 0}
+.crm-lead-card strong{display:block;margin-bottom:5px}
+.crm-lead-card button{margin:7px 4px 0 0}
+.crm-muted{color:var(--muted);font-size:12px}
+.crm-list{display:grid;gap:9px}
+.crm-item{padding:12px;border:1px solid var(--line);border-radius:11px;background:#ffffff06}
+.crm-item small{color:var(--muted)}
+.crm-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.crm-kpi .crm-stat{min-width:0}
+.crm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.crm-actions button{margin:0}
+@media(max-width:700px){.crm-grid,.crm-kpi{grid-template-columns:1fr}.crm-board{grid-template-columns:repeat(4,240px)}}
+
 </style>
 </head>
 <body>
@@ -303,6 +328,7 @@ section{padding:75px 0}
   <a href="#benefits">Возможности</a>
   <a href="#calculator">Калькулятор</a>
   <a href="#how">Как работает</a>
+  <a href="#crm">CRM</a>
  </nav>
  <a class="btn" href="#contact">Попробовать</a>
 </header>
@@ -476,55 +502,113 @@ section{padding:75px 0}
 <section id="crm" class="wrap">
   <div class="sectionhead">
     <h2>CRM <span class="gradient">LeadBack</span></h2>
-    <p>Войдите в аккаунт, чтобы просматривать заявки, менять статусы и возвращаться к потерянным клиентам.</p>
+    <p>Клиенты, сделки, задачи, история контактов, аналитика и команда в одном рабочем пространстве.</p>
   </div>
   <div class="crm-shell">
     <div id="crmAuth" class="crm-auth">
       <h3 style="margin-top:0">Вход в CRM</h3>
       <div class="crm-field"><label for="crmEmail">Электронная почта</label><input id="crmEmail" type="email" autocomplete="username" placeholder="name@company.com"></div>
       <div class="crm-field"><label for="crmPassword">Пароль</label><input id="crmPassword" type="password" autocomplete="current-password" placeholder="Пароль"></div>
-      <div class="actions">
-        <button class="btn" id="crmLogin" type="button">Войти</button>
-        <button class="btn secondary" id="crmSignup" type="button">Регистрация</button>
-      </div>
+      <div class="actions"><button class="btn" id="crmLogin" type="button">Войти</button><button class="btn secondary" id="crmSignup" type="button">Регистрация</button></div>
       <div id="crmAuthMsg" class="crm-msg" aria-live="polite"></div>
     </div>
 
     <div id="crmApp" class="crm-hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <div><h3 style="margin:0 0 5px">Панель заявок</h3><div id="crmUser" class="note" style="margin:0"></div></div>
+        <div><h3 style="margin:0 0 5px">Рабочее пространство</h3><div id="crmUser" class="note" style="margin:0"></div></div>
         <div class="actions"><button class="btn secondary" id="crmRefresh" type="button">Обновить</button><button class="btn secondary" id="crmLogout" type="button">Выйти</button></div>
       </div>
       <div id="crmNotice" class="crm-msg" role="status"></div>
       <div class="crm-stats">
-        <div class="crm-stat"><small>Всего заявок</small><strong id="crmTotal">0</strong></div>
+        <div class="crm-stat"><small>Всего клиентов</small><strong id="crmTotal">0</strong></div>
         <div class="crm-stat"><small>Новые</small><strong id="crmNew">0</strong></div>
         <div class="crm-stat"><small>В работе</small><strong id="crmWork">0</strong></div>
-        <div class="crm-stat"><small>Потерянные</small><strong id="crmLost">0</strong></div>
+        <div class="crm-stat"><small>Успешные сделки</small><strong id="crmWon">0</strong></div>
       </div>
-      <div class="crm-toolbar">
-        <input id="crmSearch" type="search" placeholder="Поиск по имени или телефону">
-        <select id="crmFilter">
-          <option value="">Все статусы</option><option value="new">Новая</option>
-          <option value="in_progress">В работе</option><option value="won">Успешно</option><option value="lost">Потеряна</option>
-        </select>
+
+      <div class="crm-tabs" role="tablist">
+        <button class="crm-tab active" data-tab="clients" type="button">Клиенты</button>
+        <button class="crm-tab" data-tab="pipeline" type="button">Воронка</button>
+        <button class="crm-tab" data-tab="tasks" type="button">Задачи и напоминания</button>
+        <button class="crm-tab" data-tab="analytics" type="button">Статистика</button>
+        <button class="crm-tab" data-tab="team" type="button">Команда</button>
       </div>
-      <form id="crmLeadForm" class="form" style="margin-bottom:20px">
-        <h3 style="margin-top:0">Добавить клиента</h3>
-        <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-          <div class="field"><label for="crmLeadName">Имя *</label><input id="crmLeadName" required></div>
-          <div class="field"><label for="crmLeadPhone">Телефон</label><input id="crmLeadPhone"></div>
-          <div class="field"><label for="crmLeadEmail">Email</label><input id="crmLeadEmail" type="email"></div>
-          <div class="field"><label for="crmLeadCompany">Компания</label><input id="crmLeadCompany"></div>
+
+      <div id="crmTab-clients" class="crm-tab-content">
+        <div class="crm-toolbar">
+          <input id="crmSearch" type="search" placeholder="Поиск по имени, телефону, email">
+          <select id="crmFilter"><option value="">Все статусы</option><option value="new">Новая</option><option value="in_progress">В работе</option><option value="won">Успешно</option><option value="lost">Потеряна</option></select>
         </div>
-        <button class="btn" id="crmSaveLead" type="submit">Сохранить клиента</button>
-        <div id="crmLeadMsg" class="crm-msg" aria-live="polite"></div>
-      </form>
-      <div class="crm-table-wrap">
-        <table class="crm-table">
-          <thead><tr><th>Клиент</th><th>Контакт</th><th>Статус</th><th>Создан</th><th>Действие</th></tr></thead>
-          <tbody id="crmLeadsBody"><tr><td colspan="5">Загрузка...</td></tr></tbody>
-        </table>
+        <form id="crmLeadForm" class="form" style="margin-bottom:20px">
+          <h3 style="margin-top:0">Добавить клиента</h3>
+          <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+            <div class="field"><label for="crmLeadName">Имя *</label><input id="crmLeadName" required></div>
+            <div class="field"><label for="crmLeadPhone">Телефон</label><input id="crmLeadPhone"></div>
+            <div class="field"><label for="crmLeadEmail">Email</label><input id="crmLeadEmail" type="email"></div>
+            <div class="field"><label for="crmLeadCompany">Компания</label><input id="crmLeadCompany"></div>
+          </div>
+          <button class="btn" id="crmSaveLead" type="submit">Сохранить клиента</button>
+          <div id="crmLeadMsg" class="crm-msg" aria-live="polite"></div>
+        </form>
+        <div class="crm-table-wrap"><table class="crm-table">
+          <thead><tr><th>Клиент</th><th>Контакт</th><th>Ответственный</th><th>Статус</th><th>Создан</th><th>Действия</th></tr></thead>
+          <tbody id="crmLeadsBody"><tr><td colspan="6">Загрузка...</td></tr></tbody>
+        </table></div>
+        <div id="crmDetail" class="crm-panel crm-hidden">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 id="crmDetailTitle" style="margin:0">Карточка клиента</h3><button class="crm-small" id="crmCloseDetail" type="button">Закрыть</button></div>
+          <div id="crmDetailMeta" class="crm-muted"></div>
+          <div class="crm-grid" style="margin-top:12px">
+            <div><label>Заметка</label><textarea id="crmNoteText" placeholder="Итог разговора, потребности, договорённости..."></textarea><button class="crm-small" id="crmAddNote" type="button">Добавить заметку в историю</button></div>
+            <div><label>Назначить ответственного</label><select id="crmAssign"><option value="">Не назначен</option></select><p class="crm-muted">Список сотрудников берётся из участников организации.</p></div>
+          </div>
+          <h4>История общения</h4><div id="crmActivityList" class="crm-list"></div>
+        </div>
+      </div>
+
+      <div id="crmTab-pipeline" class="crm-tab-content crm-hidden">
+        <p class="crm-muted">Переводите сделки между этапами через карточки клиентов или список клиентов.</p>
+        <div id="crmBoard" class="crm-board"></div>
+      </div>
+
+      <div id="crmTab-tasks" class="crm-tab-content crm-hidden">
+        <div class="crm-panel">
+          <h3 style="margin-top:0">Создать задачу / напоминание</h3>
+          <form id="crmTaskForm">
+            <div class="crm-grid">
+              <div><label>Название задачи *</label><input id="crmTaskTitle" required placeholder="Позвонить клиенту"></div>
+              <div><label>Клиент</label><select id="crmTaskLead"><option value="">Без привязки к клиенту</option></select></div>
+              <div><label>Срок *</label><input id="crmTaskDue" type="datetime-local" required></div>
+              <div><label>Ответственный</label><select id="crmTaskAssignee"><option value="">Я</option></select></div>
+            </div>
+            <p><label>Комментарий</label><textarea id="crmTaskDescription" placeholder="Что нужно сделать?"></textarea></p>
+            <button class="btn" type="submit">Сохранить напоминание</button>
+            <div id="crmTaskMsg" class="crm-msg"></div>
+          </form>
+        </div>
+        <h3>Открытые задачи</h3><div id="crmTasksList" class="crm-list"></div>
+        <h3>Выполненные</h3><div id="crmDoneTasks" class="crm-list"></div>
+      </div>
+
+      <div id="crmTab-analytics" class="crm-tab-content crm-hidden">
+        <div class="crm-kpi">
+          <div class="crm-stat"><small>Конверсия в успешную сделку</small><strong id="crmConversion">0%</strong></div>
+          <div class="crm-stat"><small>Потерянные</small><strong id="crmLostCount">0</strong></div>
+          <div class="crm-stat"><small>Просроченные задачи</small><strong id="crmOverdue">0</strong></div>
+        </div>
+        <div class="crm-panel"><h3 style="margin-top:0">Распределение по этапам</h3><div id="crmAnalyticsStages" class="crm-list"></div></div>
+        <div class="crm-panel"><h3 style="margin-top:0">Результаты по ответственным</h3><div id="crmAnalyticsPeople" class="crm-list"></div></div>
+      </div>
+
+      <div id="crmTab-team" class="crm-tab-content crm-hidden">
+        <div class="crm-panel">
+          <h3 style="margin-top:0">Участники организации</h3>
+          <p class="crm-muted">Здесь отображаются пользователи, уже добавленные в таблицу memberships. Приглашение новых сотрудников выполняется безопасно через Supabase Auth/администратора, а не из публичного браузера.</p>
+          <div id="crmTeamList" class="crm-list"></div>
+        </div>
+        <div class="crm-panel">
+          <h3 style="margin-top:0">Как добавить сотрудника</h3>
+          <ol><li>В Supabase откройте Authentication → Users и пригласите сотрудника по email.</li><li>Скопируйте его User ID.</li><li>Добавьте запись в memberships с его user_id, вашим organization_id и ролью сотрудника (если поле role предусмотрено).</li><li>После входа сотрудник увидит общие заявки согласно политикам доступа организации.</li></ol>
+        </div>
       </div>
     </div>
   </div>
@@ -626,88 +710,165 @@ leadForm.addEventListener('submit', async (e) => {
   const CRM_ORG_FALLBACK = '4e75eb1b-1558-4b35-8a95-3e33dda774d6';
   const client = window.supabase.createClient(CRM_URL, CRM_KEY);
   const el = id => document.getElementById(id);
-  const statusText = {new:'Новая', in_progress:'В работе', won:'Успешно', lost:'Потеряна'};
-  let user = null, orgId = CRM_ORG_FALLBACK, rows = [], submitting = false;
+  const stages = {new:'Новая',in_progress:'В работе',won:'Успешно',lost:'Потеряна'};
+  let user=null,orgId=CRM_ORG_FALLBACK,rows=[],tasks=[],members=[],selectedLead=null;
 
-  function msg(id, text){ el(id).textContent = text || ''; }
-  function safe(v){ return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function authMode(on){ el('crmAuth').classList.toggle('crm-hidden',!on); el('crmApp').classList.toggle('crm-hidden',on); }
+  const say=(id,t)=>{if(el(id))el(id).textContent=t||''};
+  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const authMode=on=>{el('crmAuth').classList.toggle('crm-hidden',!on);el('crmApp').classList.toggle('crm-hidden',on)};
+  const dateText=v=>v?new Date(v).toLocaleString('ru-RU'):'—';
+  const memberLabel=id=>{const m=members.find(x=>String(x.user_id)===String(id));return m?(m.email||m.user_id):'Не назначен'};
   async function findOrg(){
-    // Prefer the signed-in user's membership; fallback to the existing LeadBack organization.
-    const {data,error} = await client.from('memberships').select('organization_id').eq('user_id',user.id).limit(1);
-    if(!error && data && data[0] && data[0].organization_id) orgId=data[0].organization_id;
+    const {data,error}=await client.from('memberships').select('*').eq('user_id',user.id).limit(1);
+    if(!error&&data?.[0]?.organization_id)orgId=data[0].organization_id;
+  }
+  async function loadMembers(){
+    const {data,error}=await client.from('memberships').select('*').eq('organization_id',orgId);
+    if(error){members=[];return;}
+    members=(data||[]).map(m=>({...m,email:m.email||m.user_email||null}));
+    const opts='<option value="">Не назначен</option>'+members.map(m=>`<option value="${safe(m.user_id)}">${safe(m.email||('Сотрудник '+String(m.user_id).slice(0,8)))}</option>`).join('');
+    el('crmAssign').innerHTML=opts;
+    el('crmTaskAssignee').innerHTML='<option value="">Я</option>'+members.filter(m=>m.user_id!==user.id).map(m=>`<option value="${safe(m.user_id)}">${safe(m.email||String(m.user_id).slice(0,8))}</option>`).join('');
+    el('crmTeamList').innerHTML=members.length?members.map(m=>`<div class="crm-item"><strong>${safe(m.email||'Участник')}</strong><br><small>ID: ${safe(m.user_id)} · Роль: ${safe(m.role||'участник')}</small></div>`).join(''):'<div class="crm-muted">Участники не найдены или нет доступа к memberships.</div>';
   }
   async function load(){
-    msg('crmNotice','Загружаем заявки…');
-    const {data,error} = await client.from('leads').select('*').eq('organization_id',orgId).order('created_at',{ascending:false}).limit(500);
-    if(error){ msg('crmNotice','Не удалось загрузить заявки: '+error.message+'. Проверьте RLS и доступ пользователя к организации.'); el('crmLeadsBody').innerHTML='<tr><td colspan="5">Ошибка загрузки</td></tr>'; return; }
-    rows=data||[]; msg('crmNotice',''); render();
+    say('crmNotice','Загружаем CRM…');
+    const [lr,tr]=await Promise.all([
+      client.from('leads').select('*').eq('organization_id',orgId).order('created_at',{ascending:false}).limit(1000),
+      client.from('leadback_tasks').select('*').eq('organization_id',orgId).order('due_at',{ascending:true}).limit(1000)
+    ]);
+    if(lr.error){say('crmNotice','Не удалось загрузить клиентов: '+lr.error.message);return;}
+    rows=lr.data||[];
+    if(tr.error){tasks=[];say('crmNotice','Клиенты загружены. Для задач выполните SQL-настройку из второго файла: '+tr.error.message);}
+    else {tasks=tr.data||[];say('crmNotice','Данные обновлены.')}
+    await loadMembers();render();fillLeadSelectors();
   }
   function render(){
-    const q=el('crmSearch').value.trim().toLowerCase(), f=el('crmFilter').value;
+    const q=el('crmSearch').value.trim().toLowerCase(),f=el('crmFilter').value;
     const filtered=rows.filter(r=>(!f||r.status===f)&&(!q||[r.name,r.phone,r.email,r.company].join(' ').toLowerCase().includes(q)));
     el('crmTotal').textContent=rows.length;
     el('crmNew').textContent=rows.filter(r=>r.status==='new').length;
     el('crmWork').textContent=rows.filter(r=>r.status==='in_progress').length;
-    el('crmLost').textContent=rows.filter(r=>r.status==='lost').length;
-    if(!filtered.length){el('crmLeadsBody').innerHTML='<tr><td colspan="5">Заявок пока нет.</td></tr>';return;}
-    el('crmLeadsBody').innerHTML=filtered.map(r=>{
-      const contact=r.phone||r.email||'—';
-      const date=r.created_at?new Date(r.created_at).toLocaleDateString('ru-RU'):'—';
-      const opts=Object.entries(statusText).map(([v,t])=>`<option value="${v}" ${r.status===v?'selected':''}>${t}</option>`).join('');
-      return `<tr><td><strong>${safe(r.name||'Без имени')}</strong><div class="note" style="margin:3px 0 0">${safe(r.company||'')}</div></td><td>${safe(contact)}</td><td><select data-status-id="${safe(r.id)}">${opts}</select></td><td>${safe(date)}</td><td><button class="crm-small" data-delete-id="${safe(r.id)}" type="button">Удалить</button></td></tr>`;
+    el('crmWon').textContent=rows.filter(r=>r.status==='won').length;
+    if(!filtered.length){el('crmLeadsBody').innerHTML='<tr><td colspan="6">Клиентов пока нет.</td></tr>';}
+    else el('crmLeadsBody').innerHTML=filtered.map(r=>{
+      const contact=[r.phone,r.email].filter(Boolean).join(' · ')||'—';
+      const opts=Object.entries(stages).map(([v,t])=>`<option value="${v}" ${r.status===v?'selected':''}>${t}</option>`).join('');
+      return `<tr><td><strong>${safe(r.name||'Без имени')}</strong><div class="note" style="margin:3px 0 0">${safe(r.company||'')}</div></td><td>${safe(contact)}</td><td>${safe(memberLabel(r.assigned_to))}</td><td><select data-status-id="${safe(r.id)}">${opts}</select></td><td>${safe(r.created_at?new Date(r.created_at).toLocaleDateString('ru-RU'):'—')}</td><td><div class="crm-row-actions"><button class="crm-small" data-open-id="${safe(r.id)}">Карточка</button><button class="crm-small" data-delete-id="${safe(r.id)}">Удалить</button></div></td></tr>`;
+    }).join('');
+    renderBoard();renderTasks();renderAnalytics();
+  }
+  function renderBoard(){
+    el('crmBoard').innerHTML=Object.entries(stages).map(([status,label])=>{
+      const list=rows.filter(r=>r.status===status);
+      return `<div class="crm-lane"><h4>${label} <span class="crm-muted">(${list.length})</span></h4>${list.map(r=>`<div class="crm-lead-card"><strong>${safe(r.name)}</strong><div class="crm-muted">${safe(r.phone||r.email||'')}</div><button class="crm-small" data-board-open="${safe(r.id)}">Открыть</button></div>`).join('')||'<div class="crm-muted">Пусто</div>'}</div>`;
     }).join('');
   }
+  function fillLeadSelectors(){
+    const opts='<option value="">Без привязки к клиенту</option>'+rows.map(r=>`<option value="${safe(r.id)}">${safe(r.name)}${r.phone?' · '+safe(r.phone):''}</option>`).join('');
+    el('crmTaskLead').innerHTML=opts;
+  }
+  async function renderTasks(){
+    const open=tasks.filter(t=>!t.completed_at),done=tasks.filter(t=>t.completed_at);
+    const card=t=>`<div class="crm-item"><strong>${safe(t.title)}</strong><div class="crm-muted">${safe(dateText(t.due_at))} · ${safe(memberLabel(t.assigned_to))}</div><div>${safe(t.description||'')}</div>${t.lead_id?`<small>Клиент: ${safe(rows.find(r=>String(r.id)===String(t.lead_id))?.name||'')}</small>`:''}<div class="crm-actions"><button class="crm-small" data-task-done="${safe(t.id)}">${t.completed_at?'Вернуть в работу':'Выполнено'}</button><button class="crm-small" data-task-delete="${safe(t.id)}">Удалить</button></div></div>`;
+    el('crmTasksList').innerHTML=open.map(card).join('')||'<div class="crm-muted">Открытых задач нет.</div>';
+    el('crmDoneTasks').innerHTML=done.map(card).join('')||'<div class="crm-muted">Пока нет выполненных задач.</div>';
+  }
+  function renderAnalytics(){
+    const total=rows.length,won=rows.filter(r=>r.status==='won').length,lost=rows.filter(r=>r.status==='lost').length;
+    const overdue=tasks.filter(t=>!t.completed_at&&new Date(t.due_at)<new Date()).length;
+    el('crmConversion').textContent=(total?Math.round(won/total*100):0)+'%';
+    el('crmLostCount').textContent=lost;el('crmOverdue').textContent=overdue;
+    el('crmAnalyticsStages').innerHTML=Object.entries(stages).map(([s,n])=>`<div class="crm-item">${n}: <strong>${rows.filter(r=>r.status===s).length}</strong></div>`).join('');
+    const counts=members.map(m=>({m,n:rows.filter(r=>String(r.assigned_to)===String(m.user_id)).length,w:rows.filter(r=>String(r.assigned_to)===String(m.user_id)&&r.status==='won').length}));
+    el('crmAnalyticsPeople').innerHTML=counts.map(x=>`<div class="crm-item">${safe(x.m.email||String(x.m.user_id).slice(0,8))}: ${x.n} клиентов · ${x.w} успешных</div>`).join('')||'<div class="crm-muted">Нет назначенных ответственных.</div>';
+  }
+  async function openLead(id){
+    const r=rows.find(x=>String(x.id)===String(id));if(!r)return;selectedLead=r;
+    el('crmDetail').classList.remove('crm-hidden');el('crmDetailTitle').textContent=r.name||'Карточка клиента';
+    el('crmDetailMeta').textContent=[r.phone,r.email,r.company,'Статус: '+(stages[r.status]||r.status)].filter(Boolean).join(' · ');
+    el('crmAssign').value=r.assigned_to||'';
+    const {data,error}=await client.from('leadback_activities').select('*').eq('organization_id',orgId).eq('lead_id',r.id).order('created_at',{ascending:false}).limit(100);
+    el('crmActivityList').innerHTML=error?'<div class="crm-muted">История недоступна. Выполните SQL-настройку.</div>':(data||[]).map(a=>`<div class="crm-item"><strong>${safe(a.activity_type==='note'?'Заметка':a.activity_type)}</strong><div>${safe(a.body||'')}</div><small>${safe(dateText(a.created_at))}</small></div>`).join('')||'<div class="crm-muted">История пока пустая.</div>';
+  }
+  async function addActivity(body,type='note'){
+    if(!selectedLead)return;
+    const {error}=await client.from('leadback_activities').insert({organization_id:orgId,lead_id:selectedLead.id,user_id:user.id,activity_type:type,body});
+    if(error){say('crmNotice','Не удалось сохранить историю: '+error.message);return;}
+    el('crmNoteText').value='';await openLead(selectedLead.id);
+  }
+  async function setAssignee(id){
+    const {error}=await client.from('leads').update({assigned_to:id||null}).eq('id',selectedLead.id).eq('organization_id',orgId);
+    if(error){say('crmNotice','Не удалось назначить ответственного. Проверьте SQL-поле assigned_to: '+error.message);return;}
+    selectedLead.assigned_to=id||null;await load();
+  }
   async function signIn(){
-    msg('crmAuthMsg','Выполняется вход…');
+    say('crmAuthMsg','Выполняется вход…');
     const {data,error}=await client.auth.signInWithPassword({email:el('crmEmail').value.trim(),password:el('crmPassword').value});
-    if(error){msg('crmAuthMsg',error.message);return;}
-    await start(data.user);
+    if(error){say('crmAuthMsg',error.message);return;}await start(data.user);
   }
   async function signUp(){
-    msg('crmAuthMsg','Создаём аккаунт…');
-    const email=el('crmEmail').value.trim(), password=el('crmPassword').value;
-    if(!email||password.length<6){msg('crmAuthMsg','Введите email и пароль не короче 6 символов.');return;}
+    say('crmAuthMsg','Создаём аккаунт…');const email=el('crmEmail').value.trim(),password=el('crmPassword').value;
+    if(!email||password.length<6){say('crmAuthMsg','Введите email и пароль не короче 6 символов.');return;}
     const {data,error}=await client.auth.signUp({email,password});
-    if(error){msg('crmAuthMsg',error.message);return;}
-    msg('crmAuthMsg',data.session?'Аккаунт создан.':'Проверьте почту и подтвердите регистрацию, затем войдите.');
+    if(error){say('crmAuthMsg',error.message);return;}
+    say('crmAuthMsg',data.session?'Аккаунт создан.':'Проверьте почту и подтвердите регистрацию, затем войдите.');
   }
-  async function start(u){
-    user=u; el('crmUser').textContent=u.email||'';
-    await findOrg(); authMode(false); await load();
-  }
+  async function start(u){user=u;el('crmUser').textContent=u.email||'';await findOrg();authMode(false);await load();}
   async function addLead(e){
-    e.preventDefault(); if(submitting)return; submitting=true; el('crmSaveLead').disabled=true;
-    msg('crmLeadMsg','Сохраняем клиента…');
-    const payload={organization_id:orgId,name:el('crmLeadName').value.trim(),phone:el('crmLeadPhone').value.trim()||null,email:el('crmLeadEmail').value.trim()||null,company:el('crmLeadCompany').value.trim()||null,status:'new',source:'crm'};
-    try{
-      if(!payload.name)throw new Error('Укажите имя клиента.');
-      const {error}=await client.from('leads').insert(payload);
-      if(error)throw error;
-      el('crmLeadForm').reset(); msg('crmLeadMsg','Клиент сохранён.'); await load();
-    }catch(err){msg('crmLeadMsg','Ошибка сохранения: '+err.message+'. Возможно, схема leads или RLS отличается от ожидаемой.');}
-    finally{submitting=false;el('crmSaveLead').disabled=false;}
+    e.preventDefault();say('crmLeadMsg','Сохраняем клиента…');
+    const p={organization_id:orgId,name:el('crmLeadName').value.trim(),phone:el('crmLeadPhone').value.trim()||null,email:el('crmLeadEmail').value.trim()||null,company:el('crmLeadCompany').value.trim()||null,status:'new',source:'crm',assigned_to:user.id};
+    const {data,error}=await client.from('leads').insert(p).select().single();
+    if(error){say('crmLeadMsg','Ошибка: '+error.message);return;}
+    await client.from('leadback_activities').insert({organization_id:orgId,lead_id:data.id,user_id:user.id,activity_type:'created',body:'Клиент добавлен в CRM'});
+    el('crmLeadForm').reset();say('crmLeadMsg','Клиент сохранён.');await load();
   }
   async function changeStatus(id,status){
     const {error}=await client.from('leads').update({status}).eq('id',id).eq('organization_id',orgId);
-    if(error){msg('crmNotice','Не удалось изменить статус: '+error.message);await load();return;}
-    const item=rows.find(x=>String(x.id)===String(id));if(item)item.status=status;render();
-  }
-  async function deleteLead(id){
-    if(!confirm('Удалить эту заявку?'))return;
-    const {error}=await client.from('leads').delete().eq('id',id).eq('organization_id',orgId);
-    if(error){msg('crmNotice','Не удалось удалить заявку: '+error.message);return;}
+    if(error){say('crmNotice','Не удалось изменить этап: '+error.message);return;}
+    await client.from('leadback_activities').insert({organization_id:orgId,lead_id:id,user_id:user.id,activity_type:'status',body:'Статус изменён: '+(stages[status]||status)});
     await load();
   }
-  el('crmLogin').addEventListener('click',signIn);
-  el('crmSignup').addEventListener('click',signUp);
+  async function deleteLead(id){
+    if(!confirm('Удалить клиента? История и задачи, связанные с ним, также могут быть удалены политиками/связями БД.'))return;
+    const {error}=await client.from('leads').delete().eq('id',id).eq('organization_id',orgId);
+    if(error){say('crmNotice','Не удалось удалить: '+error.message);return;}await load();
+  }
+  async function saveTask(e){
+    e.preventDefault();say('crmTaskMsg','Сохраняем задачу…');
+    const p={organization_id:orgId,lead_id:el('crmTaskLead').value||null,title:el('crmTaskTitle').value.trim(),description:el('crmTaskDescription').value.trim()||null,due_at:new Date(el('crmTaskDue').value).toISOString(),assigned_to:el('crmTaskAssignee').value||user.id,created_by:user.id};
+    const {error}=await client.from('leadback_tasks').insert(p);
+    if(error){say('crmTaskMsg','Не удалось сохранить: '+error.message+' — проверьте SQL-настройку.');return;}
+    el('crmTaskForm').reset();say('crmTaskMsg','Напоминание создано.');await load();
+  }
+  async function taskDone(id){
+    const t=tasks.find(x=>String(x.id)===String(id));if(!t)return;
+    const {error}=await client.from('leadback_tasks').update({completed_at:t.completed_at?null:new Date().toISOString()}).eq('id',id).eq('organization_id',orgId);
+    if(error){say('crmNotice','Не удалось обновить задачу: '+error.message);return;}await load();
+  }
+  async function taskDelete(id){
+    if(!confirm('Удалить задачу?'))return;
+    const {error}=await client.from('leadback_tasks').delete().eq('id',id).eq('organization_id',orgId);
+    if(error){say('crmNotice','Не удалось удалить задачу: '+error.message);return;}await load();
+  }
+  function switchTab(tab){
+    document.querySelectorAll('.crm-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+    document.querySelectorAll('.crm-tab-content').forEach(p=>p.classList.toggle('crm-hidden',p.id!=='crmTab-'+tab));
+  }
+  el('crmLogin').addEventListener('click',signIn);el('crmSignup').addEventListener('click',signUp);
   el('crmLogout').addEventListener('click',async()=>{await client.auth.signOut();user=null;authMode(true);});
-  el('crmRefresh').addEventListener('click',load);
-  el('crmLeadForm').addEventListener('submit',addLead);
-  el('crmSearch').addEventListener('input',render);
-  el('crmFilter').addEventListener('change',render);
-  el('crmLeadsBody').addEventListener('change',e=>{const id=e.target.dataset.statusId;if(id)changeStatus(id,e.target.value);});
-  el('crmLeadsBody').addEventListener('click',e=>{const id=e.target.dataset.deleteId;if(id)deleteLead(id);});
+  el('crmRefresh').addEventListener('click',load);el('crmLeadForm').addEventListener('submit',addLead);
+  el('crmSearch').addEventListener('input',render);el('crmFilter').addEventListener('change',render);
+  el('crmLeadsBody').addEventListener('change',e=>{if(e.target.dataset.statusId)changeStatus(e.target.dataset.statusId,e.target.value);});
+  el('crmLeadsBody').addEventListener('click',e=>{if(e.target.dataset.deleteId)deleteLead(e.target.dataset.deleteId);if(e.target.dataset.openId)openLead(e.target.dataset.openId);});
+  el('crmBoard').addEventListener('click',e=>{if(e.target.dataset.boardOpen)openLead(e.target.dataset.boardOpen);});
+  el('crmCloseDetail').addEventListener('click',()=>el('crmDetail').classList.add('crm-hidden'));
+  el('crmAddNote').addEventListener('click',()=>{const v=el('crmNoteText').value.trim();if(v)addActivity(v);});
+  el('crmAssign').addEventListener('change',e=>{if(selectedLead)setAssignee(e.target.value);});
+  el('crmTaskForm').addEventListener('submit',saveTask);
+  el('crmTasksList').addEventListener('click',e=>{if(e.target.dataset.taskDone)taskDone(e.target.dataset.taskDone);if(e.target.dataset.taskDelete)taskDelete(e.target.dataset.taskDelete);});
+  el('crmDoneTasks').addEventListener('click',e=>{if(e.target.dataset.taskDone)taskDone(e.target.dataset.taskDone);if(e.target.dataset.taskDelete)taskDelete(e.target.dataset.taskDelete);});
+  document.querySelectorAll('.crm-tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
   client.auth.getSession().then(({data})=>{if(data.session)start(data.session.user);});
   client.auth.onAuthStateChange((_event,session)=>{if(!session){user=null;authMode(true);}});
 })();
