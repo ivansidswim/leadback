@@ -868,7 +868,10 @@ leadForm.addEventListener('submit', async (e) => {
     if(!selectedLead)return;
     const {error}=await client.from('leadback_activities').insert({organization_id:orgId,lead_id:selectedLead.id,user_id:user.id,activity_type:type,body});
     if(error){say('crmNotice','Не удалось сохранить историю: '+error.message);return;}
-    el('crmNoteText').value='';await openLead(selectedLead.id);
+    const nextCount=Number(selectedLead.followup_count||0)+1;
+    const {error:leadError}=await client.from('leads').update({last_contact_at:new Date().toISOString(),followup_count:nextCount}).eq('id',selectedLead.id).eq('organization_id',orgId);
+    if(leadError)say('crmNotice','Заметка сохранена, но дата последнего контакта не обновилась: '+leadError.message);
+    el('crmNoteText').value='';await load();await openLead(selectedLead.id);
   }
   async function setAssignee(id){
     const {error}=await client.from('leads').update({assigned_to:id||null}).eq('id',selectedLead.id).eq('organization_id',orgId);
@@ -907,7 +910,7 @@ leadForm.addEventListener('submit', async (e) => {
     e.preventDefault();if(!selectedLead)return;
     const rawValue=el('crmEditValue').value.trim();
     if(rawValue&&(!Number.isFinite(Number(rawValue))||Number(rawValue)<0)){say('crmEditMsg','Укажите корректную сумму не меньше нуля.');return;}
-    const p={name:el('crmEditName').value.trim(),phone:el('crmEditPhone').value.trim()||null,email:el('crmEditEmail').value.trim()||null,company:el('crmEditCompany').value.trim()||null,estimated_value:rawValue?Number(rawValue):null,currency:el('crmEditCurrency').value,source:el('crmEditSource').value,status:el('crmEditStatus').value,description:el('crmEditDescription').value.trim()||null};
+    const p={name:el('crmEditName').value.trim(),phone:el('crmEditPhone').value.trim()||null,email:el('crmEditEmail').value.trim()||null,company:el('crmEditCompany').value.trim()||null,estimated_value:rawValue?Number(rawValue):null,currency:el('crmEditCurrency').value,source:el('crmEditSource').value,status:el('crmEditStatus').value,description:el('crmEditDescription').value.trim()||null,lost_at:el('crmEditStatus').value==='lost'?(selectedLead.lost_at||new Date().toISOString()):null};
     if(!p.name){say('crmEditMsg','Укажите имя клиента.');return;}
     const {error}=await client.from('leads').update(p).eq('id',selectedLead.id).eq('organization_id',orgId);
     if(error){say('crmEditMsg','Не удалось сохранить: '+error.message);return;}
@@ -933,7 +936,9 @@ leadForm.addEventListener('submit', async (e) => {
     say('crmAuthMsg','Если аккаунт с таким email существует, на него отправлена ссылка для восстановления пароля.');
   }
   async function changeStatus(id,status){
-    const {error}=await client.from('leads').update({status}).eq('id',id).eq('organization_id',orgId);
+    const update={status,lost_at:status==='lost'?new Date().toISOString():null};
+    if(status==='returned')update.last_contact_at=new Date().toISOString();
+    const {error}=await client.from('leads').update(update).eq('id',id).eq('organization_id',orgId);
     if(error){say('crmNotice','Не удалось изменить этап: '+error.message);return;}
     await client.from('leadback_activities').insert({organization_id:orgId,lead_id:id,user_id:user.id,activity_type:'status',body:'Статус изменён: '+(stages[status]||status)});
     await load();
