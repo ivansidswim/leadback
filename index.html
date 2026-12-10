@@ -745,11 +745,10 @@ leadForm.addEventListener('submit', async (e) => {
 (() => {
   const CRM_URL = 'https://mvomdcqfcqtvcbqtstau.supabase.co';
   const CRM_KEY = 'sb_publishable_0ivKSb_PEj3vPfw_Cs_BcA_rZICD0SV';
-  const CRM_ORG_FALLBACK = '4e75eb1b-1558-4b35-8a95-3e33dda774d6';
   const client = window.supabase.createClient(CRM_URL, CRM_KEY);
   const el = id => document.getElementById(id);
-  const stages = {new:'Новая',in_progress:'В работе',won:'Успешно',lost:'Потеряна'};
-  let user=null,orgId=CRM_ORG_FALLBACK,rows=[],tasks=[],members=[],selectedLead=null;
+  const stages = {new:'Новая',in_progress:'В работе',thinking:'Думает',returned:'Возвращён',won:'Успешно',lost:'Потеряна'};
+  let user=null,orgId=null,rows=[],tasks=[],members=[],selectedLead=null;
 
   const say=(id,t)=>{if(el(id))el(id).textContent=t||''};
   const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -757,8 +756,10 @@ leadForm.addEventListener('submit', async (e) => {
   const dateText=v=>v?new Date(v).toLocaleString('ru-RU'):'—';
   const memberLabel=id=>{const m=members.find(x=>String(x.user_id)===String(id));return m?(m.email||m.user_id):'Не назначен'};
   async function findOrg(){
-    const {data,error}=await client.from('memberships').select('*').eq('user_id',user.id).limit(1);
-    if(!error&&data?.[0]?.organization_id)orgId=data[0].organization_id;
+    const {data,error}=await client.from('memberships').select('organization_id').eq('user_id',user.id).limit(1);
+    if(error)throw new Error('Не удалось проверить доступ к организации: '+error.message);
+    if(!data?.[0]?.organization_id)throw new Error('Для аккаунта не найдено рабочее пространство. Выйдите и войдите снова или обратитесь в поддержку.');
+    orgId=data[0].organization_id;
   }
   async function loadMembers(){
     const {data,error}=await client.from('memberships').select('*').eq('organization_id',orgId);
@@ -850,9 +851,14 @@ leadForm.addEventListener('submit', async (e) => {
     if(!email||password.length<6){say('crmAuthMsg','Введите email и пароль не короче 6 символов.');return;}
     const {data,error}=await client.auth.signUp({email,password});
     if(error){say('crmAuthMsg',error.message);return;}
-    say('crmAuthMsg',data.session?'Аккаунт создан.':'Проверьте почту и подтвердите регистрацию, затем войдите.');
+    if(data.session&&data.user){await start(data.user);return;}
+    say('crmAuthMsg','Аккаунт создан. Проверьте почту, подтвердите регистрацию и затем войдите. Рабочее пространство создаётся автоматически.');
   }
-  async function start(u){user=u;el('crmUser').textContent=u.email||'';await findOrg();authMode(false);await load();}
+  async function start(u){
+    user=u;el('crmUser').textContent=u.email||'';
+    try{await findOrg();authMode(false);await load();}
+    catch(error){console.error('LeadBack workspace error:',error);authMode(true);say('crmAuthMsg','Не удалось открыть рабочее пространство: '+error.message);}
+  }
   async function addLead(e){
     e.preventDefault();say('crmLeadMsg','Сохраняем клиента…');
     const p={organization_id:orgId,name:el('crmLeadName').value.trim(),phone:el('crmLeadPhone').value.trim()||null,email:el('crmLeadEmail').value.trim()||null,company:el('crmLeadCompany').value.trim()||null,status:'new',source:'crm',assigned_to:user.id};
