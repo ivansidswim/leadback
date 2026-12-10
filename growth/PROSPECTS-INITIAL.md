@@ -1,40 +1,32 @@
-# Initial prospect research — LeadBack
+# LeadBack — первые кандидаты на бесплатный пилот
 
-Research snapshot: 10 December 2026. These are research candidates, not contacted leads or confirmed buyers. Public contact details are for qualification only. Verify each listing and its contact preferences before any approach. Do not send bulk or unsolicited electronic marketing; prefer opt-in introductions, inbound requests, and partner channels.
+Обновлено: 11 декабря 2026. Это **6 проверенных по публичным источникам кандидатов**, а не согласившиеся клиенты. Никто из них не отмечен как contacted или pilot. Публичный телефон/email не означает согласие на рекламную рассылку. До контакта используем только разрешённый канал: тёплое представление, входящую заявку, приглашение на демо или явное согласие адресата. Не отправлять массовые рекламные письма и сообщения.
 
-## Netherlands / Europe
+## Россия — 3 кандидата
 
-| Candidate | Potential fit | Public location / contact | Next step |
+| Компания | Почему подходит | Публичный контакт | Источник |
 |---|---|---|---|
-| Beauty by Leandra | Independent skin-care/beauty salon | Johan Frisopark 47, 5684 GC Best · +31 6 21959159 · [listing](https://www.google.com/maps/search/?api=1&query=Beauty+by+Leandra+Best) | Check public business enquiry channel; request permission for a short demo. |
-| Clinic for Beauty | Cosmetic/skin clinic with repeat treatment journeys | Jansbuitensingel 5, 6811 AA Arnhem · +31 85 001 2500 · [listing](https://www.google.com/maps/search/?api=1&query=Clinic+for+Beauty+Arnhem) | Ask whether they accept software demo requests. |
-| Elegance Beauty Salon | Owner-operated beauty salon | Gerard Bromlaan 33, 5624 GT Eindhoven · +31 6 17959609 · [listing](https://www.google.com/maps/search/?api=1&query=Elegance+Beauty+Salon+Eindhoven) | Verify contact preferences and offer a voluntary process review. |
-| Beauty Clinic Roermond | Multi-service clinic and training institute | Schuitenberg 7, 6041 JG Roermond · +31 475 851 385 · [listing](https://www.google.com/maps/search/?api=1&query=Beauty+Clinic+Roermond) | Qualify whether multiple staff handle enquiries; request permission for demo. |
-| Angels of Beauty | Multi-service beauty salon | Parallelweg 29, 6001 HM Weert · +31 6 35632020 · [listing](https://www.google.com/maps/search/?api=1&query=Angels+of+Beauty+Weert) | Seek warm introduction or invited vendor contact. |
+| GOLOVA — сеть салонов, Новосибирск | Несколько филиалов, команда, запись и отдельная обратная связь директору — потенциально сложный процесс обработки обращений. | +7 913 783-48-23; WhatsApp и контакты филиалов | [Официальные контакты](https://golova.online/contacts) |
+| Altero — сеть косметологических клиник, Москва | Три филиала и повторные косметологические процедуры; есть несколько точек контакта. | +7 499 763-70-00; altero-kosmetologia@mail.ru | [Официальные контакты](https://altero-med.ru/kontakty/) |
+| SANCTUM CLINIC, Санкт-Петербург | Клиника косметологии и лазерной эпиляции; есть официальный общий контакт и юридические реквизиты. | +7 812 416-32-23; hello@sanctum-clinic.ru | [Официальные контакты](https://sanctum-clinic.ru/contacts/) |
 
-## Russia
+## Европа — 3 кандидата
 
-| Candidate | Potential fit | Public location / contact | Next step |
+| Компания | Почему подходит | Публичный контакт | Источник |
 |---|---|---|---|
-| Red. Territoriya Krasoty | Full-service salon | Marksistskaya St, 1 корпус 1, Moscow · +7 499 450-52-92 · [listing](https://www.google.com/maps/search/?api=1&query=Red+Territoriya+Krasoty+Moscow) | Ask via public channel whether management reviews follow-up tools. |
-| Tsentr Esteticheskoy Meditsiny | Aesthetic medicine / beauty clinic | Ulitsa Maroseyka, 10/1 стр. 2, Moscow · +7 800 333-20-25 · [listing](https://www.google.com/maps/search/?api=1&query=Tsentr+Esteticheskoy+Meditsiny+Moscow) | Identify the operations decision-maker through official channel. |
-| SANCTUM | Cosmetology and laser clinic | Vladimirskiy Prospekt, 17, St Petersburg · +7 812 439-15-23 · [listing](https://www.google.com/maps/search/?api=1&query=SANCTUM+clinic+Saint+Petersburg) | Seek an opt-in demo request. |
-| Pro Skin | Medical cosmetology and laser clinic | Ulitsa Mayakovskogo, 3, St Petersburg · +7 812 445-79-72 · [listing](https://www.google.com/maps/search/?api=1&query=Pro+Skin+clinic+Saint+Petersburg) | Ask for the person responsible for incoming enquiries. |
-| Persona Galereya | Multi-service salon | Ligovsky Ave, 30A, St Petersburg · +7 966 750-99-00 · [listing](https://www.google.com/maps/search/?api=1&query=Persona+Galereya+Saint+Petersburg) | Verify official management contact and vendor proposal policy. |
+| Beauty by Leandra, Best, Нидерланды | Независимый салон с уходом за кожей и повторными процедурами; небольшой бизнес — подходит для пилота. | +31 6 21959159; info@beautybyleandra.nl | [Официальный сайт](https://www.beautybyleandra.nl/) |
+| Beauty Clinic Roermond, Нидерланды | Клиника с постоянными процедурами, обучением и онлайн-записью. | +31 475 851385; info@beautyclinic-roermond.nl | [Официальные контакты](https://beautyclinic-roermond.nl/contact/) |
+| Beauty Frame, Roermond, Нидерланды | Локальный салон с несколькими услугами и контактной формой; небольшой пилотный кандидат. | +31 6 48647035; info@beautyframe.nl | [Официальные контакты](https://www.beautyframe.nl/contact) |
 
-## Partner-channel candidates
+## Статус и следующий шаг
 
-- [SalonWeek partner programme](https://salonweek.ru/clubpartner) — potential route for an educational partnership or partner proposal.
-- [BeautyMap](https://www.beautymap.nl/) — explore a clearly labelled article, webinar or directory partnership.
-- [BizIQ Beauty & Wellness](https://biziq.ru/industries/beauty) — use for market research, not bulk contact-list acquisition.
+Все шесть компаний имеют статус **Target**. Контакт ещё не установлен, согласие на рекламное обращение не подтверждено, пилот не начат. Следующий безопасный шаг — получить добровольное представление от партнёра/знакомого либо входящий запрос на бесплатный 30-дневный пилот. После согласия — короткая диагностика, 15-минутная демонстрация и отдельное подтверждение условий пилота.
 
-## Qualification scorecard
+## Что выяснить до приглашения в пилот
 
-Prioritise candidates only after a permitted conversation:
-1. At least two people handle incoming enquiries.
-2. Repeat visits or delayed decisions are common.
-3. Leads are spread across messenger, phone, paper or spreadsheets.
-4. Someone owns follow-up.
-5. The manager agrees to a 15-minute demo and a 14-day pilot.
+1. Сколько сотрудников обрабатывают обращения.
+2. Где фиксируются заявки и история контактов.
+3. Есть ли повторные касания и забытые заявки.
+4. Кто принимает решение об инструментах.
+5. Согласны ли они на 30-дневный бесплатный тест без карты и автосписания.
 
-A high rating or large number of reviews does not establish willingness to buy software. These candidates have not been contacted and are not confirmed buyers. Confirm all details and the correct decision-maker before any approach.
