@@ -4,7 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080d18">
-<meta name="description" content="LeadBack — система управления заявками и возврата клиентов для любого бизнеса.">
+<meta name="description" content="LeadBack CRM помогает малому бизнесу вести клиентов и заявки, контролировать воронку продаж, ставить задачи и вовремя возвращаться к каждому обращению.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://leadback-ochre.vercel.app/">
+<link rel="alternate" hreflang="ru" href="https://leadback-ochre.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://leadback-ochre.vercel.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://leadback-ochre.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeadBack">
+<meta property="og:title" content="LeadBack CRM — не теряйте клиентов и заявки">
+<meta property="og:description" content="Клиенты, воронка продаж, задачи и история общения в одном рабочем пространстве.">
+<meta property="og:url" content="https://leadback-ochre.vercel.app/">
+<meta name="twitter:card" content="summary">
 <title>LeadBack — возвращайте клиентов</title>
 <style>
 :root {
@@ -320,6 +331,18 @@ section{padding:75px 0}
 @media(max-width:700px){.crm-grid,.crm-kpi{grid-template-columns:1fr}.crm-board{grid-template-columns:repeat(4,240px)}}
 
 </style>
+
+<script type="application/ld+json">
+{
+ "@context":"https://schema.org",
+ "@type":"SoftwareApplication",
+ "name":"LeadBack CRM",
+ "applicationCategory":"BusinessApplication",
+ "operatingSystem":"Web",
+ "url":"https://leadback-ochre.vercel.app/",
+ "description":"CRM for managing leads, customers, sales stages, follow-up tasks and team activity."
+}
+</script>
 </head>
 <body>
 <header class="wrap nav">
@@ -330,7 +353,7 @@ section{padding:75px 0}
   <a href="#how">Как работает</a>
   <a href="#crm">CRM</a>
  </nav>
- <a class="btn" href="#contact">Попробовать</a>
+ <div style="display:flex;align-items:center;gap:12px"><a href="/en/" aria-label="English version" style="font-size:13px;color:var(--muted)">EN</a><a class="btn" href="#crm">Попробовать CRM</a></div>
 </header>
 
 <main>
@@ -340,8 +363,8 @@ section{padding:75px 0}
   <h1>Не теряйте клиентов.<br><span class="gradient">Возвращайте продажи.</span></h1>
   <p class="lead">LeadBack помогает собирать обращения в одном месте, вовремя связываться с клиентами и возвращать тех, кто пока не готов купить.</p>
   <div class="actions">
-   <a class="btn" href="#contact">Запросить демонстрацию →</a>
-   <a class="btn secondary" href="#calculator">Рассчитать потери</a>
+   <a class="btn" href="#crm">Открыть CRM →</a>
+   <a class="btn secondary" href="#contact">Запросить демонстрацию</a>
   </div>
   <div class="note">Для услуг, торговли, недвижимости, образования и любого бизнеса, который работает с заявками.</div>
  </div>
@@ -349,9 +372,9 @@ section{padding:75px 0}
   <div class="orb"></div>
   <div class="ring"></div>
   <div class="dash">
-   <div class="dashhead"><span>LEADBACK ANALYTICS</span><span>● LIVE</span></div>
-   <div style="color:#9eacc3;font-size:12px">Возвращённые возможности</div>
-   <div class="metric">+28% <small>пример визуализации</small></div>
+   <div class="dashhead"><span>LEADBACK CRM</span><span>ДЕМО-ПАНЕЛЬ</span></div>
+   <div style="color:#9eacc3;font-size:12px">Работа с заявками</div>
+   <div class="metric">CRM <small>клиенты · задачи · сделки</small></div>
    <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
    <div class="dashfoot"><span>Заявки под контролем</span><span>Каждый контакт важен</span></div>
   </div>
@@ -466,9 +489,7 @@ section{padding:75px 0}
    <div class="eyebrow">СВЯЗАТЬСЯ С НАМИ</div>
    <h2>Давайте обсудим ваш бизнес</h2>
    <p>Оставьте контакты — команда LeadBack сможет связаться с вами и показать продукт.</p>
-   <p style="font-size:13px">
-    После подключения серверного обработчика заявки будут автоматически сохраняться в системе.
-   </p>
+   <p style="font-size:13px">Заявка сохраняется в системе LeadBack. Уведомление о новом обращении отправляется в Telegram.</p>
   </div>
 
   <form class="form" id="leadForm">
@@ -498,6 +519,22 @@ section{padding:75px 0}
  </div>
 </section>
 
+
+
+<section id="faq" class="wrap">
+ <div class="sectionhead">
+  <h2>Частые вопросы о <span class="gradient">LeadBack</span></h2>
+  <p>Коротко о том, как устроена работа с клиентами и заявками.</p>
+ </div>
+ <div class="grid">
+  <article class="card"><h3>Кому подходит LeadBack?</h3><p>Малому бизнесу и небольшим командам, которые получают заявки и хотят вести клиентов, сделки и повторные контакты в одном месте.</p></article>
+  <article class="card"><h3>Что можно делать в CRM?</h3><p>Добавлять клиентов, менять статусы сделок, вести историю общения, назначать ответственных, создавать задачи и смотреть базовую статистику.</p></article>
+  <article class="card"><h3>Как не забывать о клиентах?</h3><p>Создавайте задачи и напоминания с датой и ответственным, чтобы следующий контакт был запланирован.</p></article>
+  <article class="card"><h3>Можно ли работать командой?</h3><p>Да. CRM поддерживает участников организации и отображение ответственных за клиентов и задачи.</p></article>
+  <article class="card"><h3>Как запросить демонстрацию?</h3><p>Оставьте имя и телефон или Telegram в форме выше. Заявка поступит в систему LeadBack.</p></article>
+  <article class="card"><h3>Как начать пользоваться?</h3><p>Откройте блок CRM, зарегистрируйтесь или войдите в существующий аккаунт.</p></article>
+ </div>
+</section>
 
 <section id="crm" class="wrap">
   <div class="sectionhead">
@@ -618,6 +655,7 @@ section{padding:75px 0}
  <a class="brand" href="#">Lead<span>Back</span></a>
  <span>© 2026 LeadBack. Все права защищены.</span>
  <span>Возвращайте клиентов. Развивайте бизнес.</span>
+ <a href="/en/">English</a>
 </footer>
 
 <script>
